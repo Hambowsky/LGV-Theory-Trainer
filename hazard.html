@@ -67,7 +67,7 @@ table{border-collapse:collapse;width:100%}
  <div>
   <div class="panel">
    <h2>Mock test</h2>
-   <p class="note">Plays every clip you've marked, one after another, then gives your score.</p>
+   <p class="note">Plays every clip in your list, one after another, then gives your score. Only clips with marked hazards are scored.</p>
    <button class="btn fill" id="mock">Start mock test</button>
   </div>
   <div class="panel">
@@ -86,6 +86,8 @@ table{border-collapse:collapse;width:100%}
   <div class="panel">
    <h2>Your clips</h2>
    <div id="list"></div>
+   <button class="btn" id="restore">Add the 14 built in clips</button>
+   <p class="note">Built in clips are from <a href="https://www.youtube.com/watch?v=atvxcUZ3L2E">Hazard Perception Full Mock Test 2026</a> by Driving Theory Test UK. They're filmed from a car, not a lorry.</p>
   </div>
   <details class="panel">
    <summary><b>Share or back up your clips</b></summary>
@@ -103,13 +105,15 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const WIN=6; // default scoring window in seconds
+/* 14 clips from "Hazard Perception Full Mock Test 2026" by Driving Theory Test UK, cut at the chapter times; tips from the video's own review */
+const BUILTIN=[{"vid": "atvxcUZ3L2E", "title": "Mock clip 1", "s": 89, "e": 142, "tip": "Watch the whole scene for anything that would make you slow down or change direction.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 2", "s": 168, "e": 218, "tip": "A cyclist looks behind and pulls out to pass an electric scooter, moving into your lane.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 3", "s": 242, "e": 285, "tip": "A learner car waiting at a junction on the right suddenly pulls out into your path.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 4", "s": 308, "e": 354, "tip": "A motorcyclist riding in the middle of the road starts to lean into your lane.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 5", "s": 378, "e": 423, "tip": "A car on your left indicates to move into your lane. The indicator is the moment to click.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 6", "s": 447, "e": 491, "tip": "A fire engine with lights and siren appears. Click when you first see it, not when it turns.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 7", "s": 515, "e": 563, "tip": "The car ahead slows for no clear reason, then reverses into a space.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 8", "s": 586, "e": 629, "tip": "Snow: a van comes from the left far too fast for the icy road.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 9", "s": 653, "e": 701, "tip": "A taxi stopped in your lane starts to reverse towards you.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 10", "s": 722, "e": 766, "tip": "Horse riders in your lane, then an oncoming van you need to slow down for.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 11", "s": 790, "e": 835, "tip": "A tractor pulls out ahead of you.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 12", "s": 859, "e": 895, "tip": "Rain: an oncoming car swerves into your lane to avoid standing water.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 13", "s": 919, "e": 966, "tip": "A lorry on your left will merge into your lane where the road narrows.", "hz": []}, {"vid": "atvxcUZ3L2E", "title": "Mock clip 14", "s": 987, "e": 1036, "tip": "A motorcyclist switches on their indicator to move into your lane.", "hz": []}];
 let clips=[],player=null,ready=false,mode="idle",cur=null,clicks=[],timer=null,queue=[],results=[];
 const save=()=>{store.set("lgvClips",clips);$("#json").value=JSON.stringify(clips,null,1);drawList()};
-const norm=d=>(Array.isArray(d)?d:[]).filter(c=>c&&vidOf(String(c.vid))).map(c=>({vid:vidOf(String(c.vid)),title:String(c.title||""),s:+c.s||0,e:+c.e||0,hz:(Array.isArray(c.hz)?c.hz:[]).slice(0,2).map(h=>({t:+h.t||0,len:+h.len||WIN}))}));
+const norm=d=>(Array.isArray(d)?d:[]).filter(c=>c&&vidOf(String(c.vid))).map(c=>({vid:vidOf(String(c.vid)),title:String(c.title||""),tip:String(c.tip||""),s:+c.s||0,e:+c.e||0,hz:(Array.isArray(c.hz)?c.hz:[]).slice(0,2).map(h=>({t:+h.t||0,len:+h.len||WIN}))}));
 const vidOf=u=>{u=u.trim();const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
 
 /* shared clips from the site, only if this browser has none */
-if(!clips.length)fetch("hazard-clips.json").then(r=>r.ok?r.json():[]).then(d=>{d=norm(d);if(d.length&&!clips.length){clips=d;save()}}).catch(()=>{});
+if(store.get("lgvClips",null)===null)fetch("hazard-clips.json").then(r=>r.ok?r.json():[]).then(d=>{d=norm(d);if(d.length){const have=new Set(clips.map(c=>c.vid+"@"+c.s));clips=clips.concat(d.filter(c=>!have.has(c.vid+"@"+c.s)));save()}}).catch(()=>{});
 
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("yt",{playerVars:{controls:0,disablekb:1,fs:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3},events:{onReady:()=>{ready=true}}})};
 setTimeout(()=>{if(!ready)$("#cover").textContent="The video player couldn't load here. Open this page on your own site, for example lgv.redcherryit.com/hazard.html."},8000);
@@ -118,7 +122,7 @@ function drawList(){
  $("#list").innerHTML=clips.length?clips.map((c,i)=>`<div class="clip"><b>${esc(c.title||"Clip "+(i+1))}</b>
   <small>${c.hz&&c.hz.length?c.hz.length+" hazard"+(c.hz.length>1?"s":"")+" marked":"Not marked yet"}</small>
   ${(c.hz||[]).map((h,j)=>`<div class="hz">Hazard ${j+1}: starts <input type="number" step="0.1" min="0" value="${+h.t}" data-i="${i}" data-j="${j}" data-k="t" aria-label="Hazard ${j+1} start"> s, window <input type="number" step="0.5" min="1" value="${+h.len}" data-i="${i}" data-j="${j}" data-k="len" aria-label="Hazard ${j+1} window"> s</div>`).join("")}
-  <div class="row"><button class="btn" data-a="mark" data-i="${i}">Mark hazards</button><button class="btn fill" data-a="test" data-i="${i}" ${c.hz&&c.hz.length?"":"disabled"}>Practise</button><button class="btn r" data-a="del" data-i="${i}">Delete</button></div></div>`).join("")
+  <div class="row"><button class="btn" data-a="mark" data-i="${i}">Mark hazards</button><button class="btn fill" data-a="test" data-i="${i}">Practise</button><button class="btn r" data-a="del" data-i="${i}">Delete</button></div></div>`).join("")
   :'<p class="note">No clips yet. Search YouTube for "hazard perception clip", copy the link and add it above.</p>';
 }
 $("#list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;
@@ -165,30 +169,33 @@ const score=()=>cheat()?0:(cur.hz||[]).reduce((sum,z)=>{const c=clicks.find(t=>t
 
 function finish(){
  clearInterval(timer);player.pauseVideo();const m=mode;mode="idle";
+ if(cur.tip)$("#results").innerHTML=`<div class="msg" style="background:var(--soft)">What to look for: ${esc(cur.tip)}</div>`;
  if(m=="mark"){
   cur.hz=clicks.slice(0,2).map(t=>({t:+t.toFixed(1),len:WIN}));save();drawStrip(true);
   $("#status").textContent=cur.hz.length?"Saved. The coloured bands show the scoring windows. Adjust the times in your list if needed.":"No hazards marked. Try again and tap when one starts.";
   $("#ctl").innerHTML='<button class="btn fill" id="again">Practise this clip</button>';$("#again").onclick=()=>{results=[];run(cur,"test")};
   if(!cur.hz.length)$("#ctl").innerHTML="";return;
  }
- const s=score(),max=5*cur.hz.length;results.push({title:cur.title,s,max,cheat:cheat()});drawStrip(true);
- $("#status").textContent=cheat()?"Clicking pattern detected: this clip scores 0. Tap once or twice per hazard.":`You scored ${s} out of ${max} on this clip.`;
+ const marked=cur.hz&&cur.hz.length,s=score(),max=5*(marked||0);if(marked)results.push({title:cur.title,s,max,cheat:cheat()});drawStrip(true);
+ $("#status").textContent=!marked?"This clip isn't marked yet, so it can't be scored. Press Mark hazards on it to set the timings.":cheat()?"Clicking pattern detected: this clip scores 0. Tap once or twice per hazard.":`You scored ${s} out of ${max} on this clip.`;
  if(queue.length){$("#ctl").innerHTML='<button class="btn fill" id="nx">Next clip</button>';$("#nx").onclick=()=>run(queue.shift(),"test")}
- else if(results.length>1)showTotal();
+ else if(queue.done)showTotal();
  else{$("#ctl").innerHTML='<button class="btn" id="again">Try again</button>';$("#again").onclick=()=>{results=[];run(cur,"test")}}
 }
 function showTotal(){
+ if(!results.length){$("#results").innerHTML='<div class="msg bad">None of these clips are marked yet, so there\'s no score. Mark them to get scored.</div>';return}
  const s=results.reduce((a,r)=>a+r.s,0),m=results.reduce((a,r)=>a+r.max,0),p=m?Math.round(s/m*100):0;
- $("#results").innerHTML=`<div class="msg ${p>=67?"good":"bad"}">Mock test: ${s} out of ${m} (${p}%). ${p>=67?"That's a pass standard.":"Below the 67% pass mark. Tap earlier, as soon as a hazard starts to develop."}</div>
+ $("#results").innerHTML+=`<div class="msg ${p>=67?"good":"bad"}">Mock test: ${s} out of ${m} (${p}%). ${p>=67?"That's a pass standard.":"Below the 67% pass mark. Tap earlier, as soon as a hazard starts to develop."}</div>
  <table class="res"><thead><tr><th>Clip</th><th style="text-align:right">Score</th></tr></thead><tbody>${results.map(r=>`<tr><td>${esc(r.title)}${r.cheat?" (pattern clicking)":""}</td><td class="n">${r.s}/${r.max}</td></tr>`).join("")}</tbody></table>`;
 }
-$("#mock").onclick=()=>{const m=clips.filter(c=>c.hz&&c.hz.length);
- if(!m.length){$("#status").textContent="Mark at least one clip first.";return}
- results=[];queue=m.slice(1);run(m[0],"test")};
+$("#mock").onclick=()=>{const m=clips.slice();
+ if(!m.length){$("#status").textContent="Add some clips first.";return}
+ results=[];queue=m.slice(1);queue.done=true;run(m[0],"test")};
 
+$("#restore").onclick=()=>{const have=new Set(clips.map(c=>c.vid+"@"+c.s));clips=clips.concat(norm(BUILTIN).filter(c=>!have.has(c.vid+"@"+c.s)));save();$("#status").textContent="Built in clips added."};
 $("#copy").onclick=()=>navigator.clipboard.writeText($("#json").value).then(()=>$("#copy").textContent="Copied",()=>{$("#json").select()});
 $("#imp").onclick=()=>{try{const d=JSON.parse($("#json").value);if(!Array.isArray(d))throw 0;clips=norm(d);save();$("#status").textContent=`Loaded ${clips.length} clips.`}catch(e){$("#status").textContent="That box doesn't contain valid clips."}};
-clips=norm(store.get("lgvClips",[]));save();
+clips=norm(store.get("lgvClips",null)??BUILTIN);save();
 }
 </script>
 </body>
