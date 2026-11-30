@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LGV Class 2 Theory Trainer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: plain, encouraging, a driving instructor with a clipboard
+   IDEA: a UK road sign plate and the DVSA handbook, rebuilt as a study kit
+   PICTURE: a rigid lorry drawn with its legal dimensions, then working diagrams per topic
+   COLOUR and TYPE: sign white, motorway blue, warning red, one hazard yellow; Overpass (Highway Gothic lineage)
+   LAYOUT: hero band, section links, one topic per band, quiz and flashcards at the end */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1317);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#4b5563,#a6b0bb);--line:light-dark(#d9dee4,#2a323b);--soft:light-dark(#f1f4f8,#182029);--blue:light-dark(#0b5aa5,#4a9be8);--blueF:#0b5aa5;--red:#c8102e;--yel:#ffd200;--ok:light-dark(#16794a,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.05;text-wrap:balance;margin:0 0 .4em;font-weight:900}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(28px,3.4vw,40px)}h3{font-size:20px;font-weight:800;margin-top:1em}
+p{max-width:68ch}
+.hero{background:var(--blueF);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px;align-items:center}
+.hero p{color:#dbe8f6;font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.fact{border:2px solid #fff;border-radius:10px;padding:8px 14px;line-height:1.1}
+.fact b{display:block;font-size:28px;font-weight:900}.fact span{font-size:13px;color:#dbe8f6}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:10px 12px;border-radius:8px;min-height:44px}
+nav a:hover,nav a:focus-visible{background:var(--soft)}
+.alt{background:var(--soft)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.panel{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.alt .panel{border-color:transparent}
+svg text{font-family:Overpass,Arial,sans-serif}
+.diagram{width:100%;height:auto;display:block}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute)}
+td.n{text-align:right;white-space:nowrap;font-weight:800}
+ul.key{padding-left:1.1em}ul.key li{margin:.35em 0}
+.big{font-size:clamp(30px,4vw,44px);font-weight:900;line-height:1}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px;background:var(--line);border:2px solid var(--line);border-radius:14px;overflow:hidden}
+.nums div{background:var(--bg);padding:16px}.nums small{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+button,select,input{font:inherit;font-size:16px}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font-weight:800;cursor:pointer}
+.btn.fill{background:var(--blue);color:#fff}.btn.r{border-color:var(--red);color:var(--red)}
+.btn:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible,.card:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input,select{min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=number]{width:6.5em}
+.tl{display:flex;height:54px;border-radius:10px;overflow:hidden;background:var(--line);margin:14px 0 6px}
+.tl div{display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden}
+.tl .d{background:var(--blueF)}.tl .b{background:#5a6b7c}.tl .x{background:var(--red)}
+.msg{font-weight:800;padding:12px 14px;border-radius:10px;margin-top:10px}
+.msg.good{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.msg.bad{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.sign{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;border:6px solid var(--red);background:#fff;color:#111;font-weight:900;font-size:16px}
+.sign.nsl{border:2px solid #111;background:#fff;position:relative;overflow:hidden}.sign.nsl::after{content:"";position:absolute;width:140%;height:7px;background:#111;transform:rotate(-45deg)}
+.bars div{display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;align-items:center;margin:6px 0;font-weight:800}
+.bars i{display:block;height:26px;border-radius:6px;background:var(--blue);color:#fff;font-style:normal;font-size:13px;padding:4px 8px;white-space:nowrap;overflow:visible}
+.quiz{max-width:820px}
+.qtop{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;color:var(--mute);font-weight:700;margin-bottom:8px}
+.q{font-size:clamp(20px,2.4vw,24px);font-weight:800;line-height:1.25;margin:6px 0 14px}
+.opt{display:block;width:100%;text-align:left;min-height:52px;padding:12px 16px;margin:8px 0;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:17px}
+.opt:hover{border-color:var(--blue)}.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.opt.wrong{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,var(--bg))}
+.expl{border-left:5px solid var(--yel);padding:10px 14px;background:var(--soft);border-radius:0 10px 10px 0;margin:12px 0}
+.prog div{display:grid;grid-template-columns:8em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.prog .tr{height:12px;background:var(--line);border-radius:6px;overflow:hidden}.prog .tr i{display:block;height:100%;background:var(--ok)}
+.prog span:last-child{text-align:right;font-weight:800}
+.cardwrap{perspective:1200px;max-width:560px}
+.card{position:relative;height:250px;cursor:pointer;transform-style:preserve-3d;transition:transform .5s}
+.card.flip{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:18px;display:grid;place-items:center;text-align:center;padding:24px;font-size:22px;font-weight:800;line-height:1.25}
+.front{background:var(--blueF);color:#fff}.back{background:var(--bg);border:3px solid var(--blue);transform:rotateY(180deg);font-size:20px}
+.note{font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--line)}
+@media(max-width:860px){.hero .wrap,.two{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:14px}.prog div{grid-template-columns:6.5em minmax(0,1fr) 3em}}
+</style>
+</head>
+<body>
+
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <h1>LGV Class 2 theory trainer</h1>
+   <p>Every rule that trips people up, drawn out so it sticks. Work through the topics, try the hours and bridge checkers, then drill the quiz until you are scoring well over 85.</p>
+   <div class="facts">
+    <div class="fact"><b>100</b><span>questions</span></div>
+    <div class="fact"><b>85</b><span>to pass</span></div>
+    <div class="fact"><b>1h 55</b><span>time allowed</span></div>
+    <div class="fact"><b>19</b><span>hazard clips</span></div>
+    <div class="fact"><b>67/100</b><span>hazard pass</span></div>
+   </div>
+  </div>
+  <svg class="diagram" viewBox="0 0 640 330" role="img" aria-label="Rigid lorry with maximum legal dimensions">
+   <rect x="0" y="262" width="640" height="68" fill="#08467f"/>
+   <rect x="0" y="262" width="640" height="4" fill="#ffd200"/>
+   <g>
+    <rect x="160" y="70" width="400" height="160" rx="6" fill="#ffffff"/>
+    <rect x="160" y="70" width="400" height="14" fill="#dbe8f6"/>
+    <path d="M60 230 V120 Q62 92 92 90 H150 V230 Z" fill="#c8102e"/>
+    <path d="M74 140 V112 Q76 102 90 102 H136 V140 Z" fill="#cfe3f7"/>
+    <rect x="48" y="200" width="22" height="22" rx="3" fill="#ffd200"/>
+    <rect x="58" y="228" width="510" height="14" rx="3" fill="#20272e"/>
+    <g fill="#20272e" stroke="#9aa7b4" stroke-width="6">
+     <circle cx="112" cy="250" r="26"/><circle cx="420" cy="250" r="26"/><circle cx="484" cy="250" r="26"/>
+    </g>
+    <text x="360" y="160" text-anchor="middle" font-size="22" font-weight="900" fill="#0b5aa5">RIGID, CATEGORY C</text>
+    <text x="360" y="186" text-anchor="middle" font-size="15" fill="#4b5563">3 axles, up to 26 tonnes</text>
+   </g>
+   <g stroke="#fff" stroke-width="2" fill="#fff">
+    <line x1="60" y1="40" x2="560" y2="40"/><line x1="60" y1="32" x2="60" y2="48"/><line x1="560" y1="32" x2="560" y2="48"/>
+    <line x1="595" y1="70" x2="595" y2="262"/><line x1="587" y1="70" x2="603" y2="70"/><line x1="587" y1="262" x2="603" y2="262"/>
+   </g>
+   <rect x="240" y="26" width="160" height="28" rx="4" fill="#0b5aa5"/>
+   <text x="320" y="46" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">12 m max length</text>
+   <text x="612" y="160" font-size="15" font-weight="800" fill="#fff" transform="rotate(90 612 160)" text-anchor="middle">height: show in cab if over 3 m</text>
+   <text x="20" y="306" font-size="16" font-weight="800" fill="#fff">2.55 m max width (2.6 m refrigerated)</text>
+  </svg>
+ </div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+ <a href="#numbers">Key numbers</a><a href="#hours">Drivers' hours</a><a href="#tacho">Tachograph</a><a href="#vehicle">Size and weight</a><a href="#blind">Blind spots</a><a href="#brakes">Brakes</a><a href="#loads">Loads</a><a href="#road">Speed and stopping</a><a href="#hazard">Hazard perception</a><a href="#quiz">Quiz</a><a href="#cards">Flashcards</a>
+</div></nav>
+
+<section class="band" id="numbers"><div class="wrap">
+ <h2>The numbers you must know cold</h2>
+ <p>Most lost marks are numbers. Learn this wall first, then test it in the flashcards.</p>
+ <div class="nums">
+  <div><span class="big">9h</span><small>daily driving, up to 10h twice a week</small></div>
+  <div><span class="big">4.5h</span><small>max driving before a 45 min break</small></div>
+  <div><span class="big">56h</span><small>max driving in one week</small></div>
+  <div><span class="big">90h</span><small>max driving in two weeks</small></div>
+  <div><span class="big">11h</span><small>regular daily rest (9h reduced, 3 times max)</small></div>
+  <div><span class="big">45h</span><small>regular weekly rest (24h reduced)</small></div>
+  <div><span class="big">56 mph</span><small>speed limiter setting</small></div>
+  <div><span class="big">80%</span><small>load restraint forward (50% back and sides)</small></div>
+  <div><span class="big">1 mm</span><small>min tread over 3/4 of the width</small></div>
+  <div><span class="big">16 ft 6 in</span><small>min height of an unsigned bridge (5 m)</small></div>
+  <div><span class="big">35h</span><small>Driver CPC training every 5 years</small></div>
+  <div><span class="big">13 m</span><small>over this, long vehicle markers needed</small></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="hours"><div class="wrap">
+ <h2>Drivers' hours</h2>
+ <div class="two">
+  <div class="panel">
+   <h3 style="margin-top:0">Build a shift and see if it is legal</h3>
+   <p class="note">Tap blocks to add them in order. The checker applies the 4.5 hour rule, the 15 then 30 split break, and the 9 or 10 hour daily limit.</p>
+   <div class="row">
+    <button class="btn" data-add="d,30">Drive 30m</button><button class="btn" data-add="d,60">Drive 1h</button>
+    <button class="btn" data-add="b,15">Break 15m</button><button class="btn" data-add="b,30">Break 30m</button><button class="btn" data-add="b,45">Break 45m</button>
+   </div>
+   <div class="tl" id="tl" aria-live="polite"></div>
+   <div class="row">
+    <button class="btn fill" id="pLegal">Example: legal day</button><button class="btn fill" id="pSplit">Example: split break</button><button class="btn r" id="undo">Undo</button><button class="btn r" id="clr">Clear</button>
+   </div>
+   <div id="hmsg" class="msg"></div>
+  </div>
+  <div>
+   <table>
+    <thead><tr><th>Rule (GB and EU style)</th><th style="text-align:right">Limit</th></tr></thead>
+    <tbody>
+     <tr><td>Daily driving</td><td class="n">9h</td></tr>
+     <tr><td>Extended daily driving, no more than twice a week</td><td class="n">10h</td></tr>
+     <tr><td>Driving before a break</td><td class="n">4.5h</td></tr>
+     <tr><td>Break, or split as 15 min then 30 min (that order only)</td><td class="n">45 min</td></tr>
+     <tr><td>Weekly driving</td><td class="n">56h</td></tr>
+     <tr><td>Any two weeks in a row</td><td class="n">90h</td></tr>
+     <tr><td>Regular daily rest, or split 3h then 9h</td><td class="n">11h</td></tr>
+     <tr><td>Reduced daily rest, max 3 times between weekly rests</td><td class="n">9h</td></tr>
+     <tr><td>Regular weekly rest</td><td class="n">45h</td></tr>
+     <tr><td>Reduced weekly rest</td><td class="n">24h</td></tr>
+     <tr><td>Weekly rest must start within six 24h periods</td><td class="n">6 days</td></tr>
+    </tbody>
+   </table>
+   <h3>Working Time rules (separate from drivers' hours)</h3>
+   <ul class="key">
+    <li>Average <b>48h</b> work a week, never more than <b>60h</b> in any single week.</li>
+    <li>Break of <b>30 min</b> if working 6 to 9 hours, <b>45 min</b> if over 9.</li>
+    <li>Night work: no more than <b>10h</b> work in 24 hours.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="tacho"><div class="wrap">
+ <h2>Tachograph</h2>
+ <div class="two">
+  <svg class="diagram" viewBox="0 0 520 190" role="img" aria-label="The four tachograph mode symbols">
+   <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" style="color:var(--blue)">
+    <circle cx="65" cy="70" r="40"/><circle cx="65" cy="70" r="9" fill="currentColor"/><line x1="25" y1="70" x2="56" y2="70"/><line x1="74" y1="70" x2="105" y2="70"/><line x1="65" y1="79" x2="65" y2="110"/>
+    <line x1="165" y1="105" x2="225" y2="40"/><line x1="225" y1="105" x2="165" y2="40"/><path d="M152 46 l16 -16 l14 14" /><path d="M238 46 l-16 -16 l-14 14"/>
+    <rect x="290" y="32" width="72" height="72" rx="4"/><line x1="290" y1="104" x2="362" y2="32"/>
+    <path d="M420 105 V50 M420 85 H500 V105 M440 85 V72 Q440 64 448 64 H500 V85"/><circle cx="433" cy="70" r="8" fill="currentColor"/>
+   </g>
+   <g font-size="16" font-weight="800" text-anchor="middle" fill="currentColor">
+    <text x="65" y="148">Driving</text><text x="195" y="148">Other work</text><text x="326" y="148">Availability</text><text x="460" y="148">Break or rest</text>
+   </g>
+   <g font-size="13" text-anchor="middle" fill="currentColor" opacity=".7">
+    <text x="65" y="168">steering wheel</text><text x="195" y="168">crossed hammers</text><text x="326" y="168">box with diagonal</text><text x="460" y="168">bed</text>
+   </g>
+  </svg>
+  <ul class="key">
+   <li>Digital driver card is valid for <b>5 years</b>. Only ever use your own.</li>
+   <li>Card lost, stolen or faulty: tell DVLA within <b>7 days</b>. You can drive up to <b>15 days</b> without it if you make start and end printouts.</li>
+   <li>Record all work: driving, other work, availability, breaks. Manual entries cover time away from the vehicle.</li>
+   <li>You must carry records for the current day and the previous 28 days, plus your card.</li>
+   <li>Never tamper with or interfere with a tachograph. It is a criminal offence.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="vehicle"><div class="wrap">
+ <h2>Size, weight and low bridges</h2>
+ <div class="two">
+  <div>
+   <table>
+    <thead><tr><th>Item</th><th style="text-align:right">Max</th></tr></thead>
+    <tbody>
+     <tr><td>Rigid vehicle length</td><td class="n">12 m</td></tr>
+     <tr><td>Width (refrigerated body 2.6 m)</td><td class="n">2.55 m</td></tr>
+     <tr><td>Height</td><td class="n">no legal limit</td></tr>
+     <tr><td>2 axle rigid</td><td class="n">18 t</td></tr>
+     <tr><td>3 axle rigid</td><td class="n">26 t</td></tr>
+     <tr><td>4 axle rigid</td><td class="n">32 t</td></tr>
+     <tr><td>Single drive axle</td><td class="n">11.5 t</td></tr>
+    </tbody>
+   </table>
+   <ul class="key">
+    <li>Vehicles over 3 m high must show their height in the cab, in feet and inches (or both units).</li>
+    <li>A bridge with no sign is at least <b>16 ft 6 in (5.03 m)</b>.</li>
+    <li>Arched bridge: the height on the sign applies only to the width shown, usually the middle. Expect to straddle the centre line.</li>
+    <li>Hit a bridge? Report it to the police straight away, and to the railway operator if it is a rail bridge (number on the bridge).</li>
+   </ul>
+  </div>
+  <div class="panel">
+   <h3 style="margin-top:0">Will it fit?</h3>
+   <div class="row">
+    <label>Your height <input type="number" id="vh" value="4.1" step="0.05" min="2" max="6"> m</label>
+    <label>Bridge sign <input type="number" id="bft" value="13" min="6" max="20"> ft</label>
+    <label><input type="number" id="bin" value="6" min="0" max="11"> in</label>
+   </div>
+   <svg class="diagram" id="bridge" viewBox="0 0 400 230" role="img" aria-label="Lorry under bridge comparison"></svg>
+   <div id="bmsg" class="msg"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="blind"><div class="wrap">
+ <h2>Blind spots</h2>
+ <div class="two">
+  <svg class="diagram" viewBox="0 0 520 330" role="img" aria-label="Top down view of a lorry with blind spot zones">
+   <rect width="520" height="330" fill="var(--soft)" rx="12"/>
+   <line x1="0" y1="62" x2="520" y2="62" stroke="var(--mute)" stroke-dasharray="14 12" stroke-width="3"/>
+   <path d="M168 150 L40 110 L40 290 L168 230 Z" fill="#c8102e" opacity=".22"/>
+   <path d="M168 230 L110 320 H330 L330 230 Z" fill="#c8102e" opacity=".42"/>
+   <path d="M480 150 H520 V230 H480 Z" fill="#c8102e" opacity=".22"/>
+   <path d="M150 150 H168 V230 H150 Z" fill="#c8102e" opacity=".42"/>
+   <rect x="168" y="150" width="70" height="80" rx="8" fill="#c8102e"/>
+   <rect x="244" y="146" width="236" height="88" rx="4" fill="var(--blue)"/>
+   <text x="362" y="196" fill="#fff" font-size="16" font-weight="800" text-anchor="middle">TRAVELLING LEFT</text>
+   <path d="M120 190 l-16 -10 v20 z" fill="var(--ink)"/>
+   <circle cx="200" cy="270" r="10" fill="var(--ink)"/><rect x="186" y="280" width="28" height="6" rx="3" fill="var(--ink)"/>
+   <g font-size="14" font-weight="800" fill="var(--ink)">
+    <text x="48" y="104">Right in front of the cab</text>
+    <text x="214" y="314">Nearside, the killer zone</text>
+    <text x="440" y="140">Behind</text>
+    <text x="250" y="84">Offside: check before moving out</text>
+   </g>
+  </svg>
+  <ul class="key">
+   <li>The <b>nearside front</b> (passenger side, by the cab) hides cyclists and pedestrians. Check it before every left turn and when pulling away.</li>
+   <li>Pedestrians, especially children, can be hidden right in front of a high cab. Use the front (Class VI) mirror.</li>
+   <li>Use the close proximity (Class V) mirror for the nearside and wide angle mirrors for the sides.</li>
+   <li>Mirrors and windows must be clean and correctly adjusted before you set off.</li>
+   <li>When reversing, use a reliable banksman if you cannot see clearly.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="brakes"><div class="wrap">
+ <h2>Air brakes</h2>
+ <svg class="diagram" viewBox="0 0 1000 220" role="img" aria-label="Air brake system flow from compressor to brake chambers">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--blue)"/></marker></defs>
+  <g stroke="var(--blue)" stroke-width="5" marker-end="url(#ar)">
+   <line x1="150" y1="90" x2="205" y2="90"/><line x1="345" y1="90" x2="400" y2="90"/><line x1="540" y1="90" x2="595" y2="90"/><line x1="735" y1="90" x2="790" y2="90"/>
+  </g>
+  <g font-size="17" font-weight="800" text-anchor="middle" fill="#fff">
+   <rect x="10" y="50" width="140" height="80" rx="12" fill="var(--blueF)"/><text x="80" y="96">Compressor</text>
+   <rect x="205" y="50" width="140" height="80" rx="12" fill="var(--blueF)"/><text x="275" y="96">Air dryer</text>
+   <rect x="400" y="50" width="140" height="80" rx="40" fill="var(--blueF)"/><text x="470" y="96">Reservoir</text>
+   <rect x="595" y="50" width="140" height="80" rx="12" fill="var(--blueF)"/><text x="665" y="96">Foot valve</text>
+   <rect x="790" y="50" width="200" height="80" rx="12" fill="#c8102e"/><text x="890" y="96">Brake chambers</text>
+  </g>
+  <g font-size="14" text-anchor="middle" fill="var(--ink)">
+   <text x="80" y="160">engine driven</text><text x="275" y="160">removes moisture</text><text x="470" y="160">drain water daily</text><text x="470" y="180">so it cannot freeze</text><text x="665" y="160">you press, air flows</text><text x="890" y="160">spring brakes apply</text><text x="890" y="180">if pressure is lost</text>
+  </g>
+ </svg>
+ <div class="two" style="margin-top:20px">
+  <ul class="key">
+   <li>Build up full air pressure before moving. <b>Low pressure warning while driving: stop safely as soon as you can</b> and do not carry on.</li>
+   <li>Trailer lines: <b>red is emergency</b> (supply), <b>yellow is service</b>.</li>
+   <li><b>Brake fade</b> comes from overheated brakes on long descents. Select a lower gear early and use endurance brakes.</li>
+  </ul>
+  <ul class="key">
+   <li>Endurance brakes (exhaust brake, retarder) save wear on the service brakes. On ice or wet roads they can lock the drive wheels, so take care.</li>
+   <li>ABS lets you keep steering under hard braking. A lit ABS warning light means get it checked before driving on.</li>
+   <li>Brake early and smoothly. Harsh braking moves loads and wastes fuel.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band" id="loads"><div class="wrap">
+ <h2>Securing loads</h2>
+ <div class="two">
+  <svg class="diagram" viewBox="0 0 520 300" role="img" aria-label="Load restraint forces: 80 percent forward, 50 percent rearward and sideways">
+   <defs><marker id="ar2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#c8102e"/></marker></defs>
+   <rect x="150" y="100" width="220" height="110" rx="6" fill="var(--soft)" stroke="var(--ink)" stroke-width="3"/>
+   <rect x="210" y="125" width="100" height="60" fill="#b07a3c"/><path d="M210 125 l100 60 M310 125 l-100 60" stroke="#7a5226" stroke-width="3"/>
+   <g stroke="#c8102e" stroke-width="12" marker-end="url(#ar2)" stroke-linecap="round">
+    <line x1="200" y1="155" x2="60" y2="155"/><line x1="320" y1="155" x2="430" y2="155"/><line x1="260" y1="115" x2="260" y2="40"/><line x1="260" y1="195" x2="260" y2="265"/>
+   </g>
+   <g font-weight="900" fill="var(--ink)" text-anchor="middle">
+    <text x="88" y="140" font-size="28">80%</text><text x="88" y="190" font-size="13">forward</text>
+    <text x="465" y="140" font-size="26">50%</text><text x="465" y="190" font-size="13">rearward</text>
+    <text x="330" y="60" font-size="24">50%</text><text x="330" y="80" font-size="13">sideways</text>
+    <text x="330" y="262" font-size="24">50%</text>
+   </g>
+   <text x="10" y="292" font-size="13" fill="var(--mute)">Cab faces left. Percent of the load's weight the restraint must hold.</text>
+  </svg>
+  <ul class="key">
+   <li>The <b>driver</b> is responsible for the load being safe, even if someone else loaded it.</li>
+   <li>Restraint must hold <b>80% of the load's weight forward</b> and <b>50% backwards and sideways</b>.</li>
+   <li>Keep the load low and central. A high load raises the centre of gravity and the risk of rolling over on bends and roundabouts.</li>
+   <li>Load against the headboard where possible, and spread weight so no axle is overloaded.</li>
+   <li>Check straps and sheets after a few miles and after every drop, as the load can shift.</li>
+   <li>Loose loads like sand or gravel must be sheeted.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="road"><div class="wrap">
+ <h2>Speed limits and stopping</h2>
+ <div class="two">
+  <div>
+   <table>
+    <thead><tr><th>Goods vehicle over 7.5 t</th><th style="text-align:right">England and Wales</th><th style="text-align:right">Scotland</th></tr></thead>
+    <tbody>
+     <tr><td>Built up area</td><td class="n"><span class="sign">30</span></td><td class="n"><span class="sign">30</span></td></tr>
+     <tr><td>Single carriageway</td><td class="n">50 mph</td><td class="n">40 mph</td></tr>
+     <tr><td>Dual carriageway</td><td class="n">60 mph</td><td class="n">50 mph</td></tr>
+     <tr><td>Motorway</td><td class="n">60 mph</td><td class="n">60 mph</td></tr>
+    </tbody>
+   </table>
+   <ul class="key">
+    <li>Speed limiter set at <b>56 mph</b>.</li>
+    <li>On a motorway with 3 or more lanes, you <b>must not use the right hand lane</b> unless signs or roadworks direct you.</li>
+    <li>Signed limits lower than these always apply.</li>
+   </ul>
+  </div>
+  <div>
+   <h3 style="margin-top:0">Stopping distance grows fast</h3>
+   <p class="note">Highway Code typical figures for a car. A loaded lorry needs more.</p>
+   <div class="bars" id="stop"></div>
+   <ul class="key">
+    <li>Keep at least a <b>2 second</b> gap in the dry. <b>Double it in the wet</b>, up to <b>ten times</b> on ice.</li>
+    <li>Strong crosswinds hit hardest on exposed bridges, open roads and gaps between buildings, worst when you are empty.</li>
+    <li>At a level crossing, if your vehicle is long, low or slow, <b>phone the signal operator</b> before crossing.</li>
+   </ul>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="hazard"><div class="wrap">
+ <h2>Hazard perception</h2>
+ <div class="two">
+  <svg class="diagram" viewBox="0 0 520 170" role="img" aria-label="Scoring window: earlier clicks in the window score more points">
+   <rect x="20" y="70" width="480" height="26" rx="6" fill="var(--soft)"/>
+   <g font-weight="900" text-anchor="middle" fill="#fff" font-size="16">
+    <rect x="140" y="58" width="56" height="50" fill="#16794a"/><text x="168" y="89">5</text>
+    <rect x="196" y="58" width="56" height="50" fill="#3a8a3a"/><text x="224" y="89">4</text>
+    <rect x="252" y="58" width="56" height="50" fill="#6c8a1e"/><text x="280" y="89">3</text>
+    <rect x="308" y="58" width="56" height="50" fill="#b8860b"/><text x="336" y="89">2</text>
+    <rect x="364" y="58" width="56" height="50" fill="#c8102e"/><text x="392" y="89">1</text>
+   </g>
+   <g font-size="14" font-weight="800" fill="var(--ink)">
+    <text x="20" y="40">Hazard starts to develop</text><text x="400" y="40">Too late</text>
+    <text x="20" y="140">Click early, then once or twice more as it develops.</text>
+    <text x="20" y="160">Constant or patterned clicking scores zero for that clip.</text>
+   </g>
+   <line x1="140" y1="48" x2="140" y2="118" stroke="var(--ink)" stroke-width="2"/>
+  </svg>
+  <ul class="key">
+   <li><b>19 clips, 20 hazards</b> (one clip has two). Up to 5 points each, pass mark <b>67 out of 100</b>.</li>
+   <li>A developing hazard is something that would make you change speed or direction: a pedestrian stepping out, a car pulling from a junction, a cyclist wobbling.</li>
+   <li>Scan the whole picture: mirrors in the clip, side roads, parked cars, the far distance.</li>
+   <li>You cannot go back and replay a clip. Each one plays once.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="quiz"><div class="wrap">
+ <h2>Practice quiz</h2>
+ <div class="two">
+  <div class="quiz">
+   <div class="row" style="margin-bottom:14px">
+    <select id="topic" aria-label="Topic"></select>
+    <button class="btn fill" id="start">Start</button>
+    <button class="btn" id="mock">Mock: 25 random</button>
+    <button class="btn r" id="missed">Ones I got wrong</button>
+   </div>
+   <div id="qbox" class="panel"><p class="q">Pick a topic or a mock, then press Start.</p><p class="note">These are revision questions written for this trainer to test the same rules. They are not the official DVSA bank.</p></div>
+  </div>
+  <div class="panel">
+   <h3 style="margin-top:0">Your progress</h3>
+   <div class="prog" id="prog"></div>
+   <button class="btn r" id="reset" style="margin-top:10px">Reset progress</button>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="cards"><div class="wrap">
+ <h2>Flashcards</h2>
+ <p>Tap the card to flip. Say the answer out loud before you look.</p>
+ <div class="cardwrap"><div class="card" id="card" tabindex="0" role="button" aria-label="Flip card"><div class="face front" id="cf"></div><div class="face back" id="cb"></div></div></div>
+ <div class="row" style="margin-top:14px"><button class="btn" id="prev">Previous</button><button class="btn fill" id="next">Next</button><button class="btn" id="shuf">Shuffle</button><span class="note" id="ccount"></span></div>
+</div></section>
+
+<footer class="band"><div class="wrap note">
+ <p>Revise from the official DVSA material too: The Official DVSA Theory Test for Drivers of Large Vehicles, The Highway Code and the GOV.UK drivers' hours guidance. Rules change, so check GOV.UK before your test. Your quiz progress is saved in this browser only.</p>
+</div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* drivers' hours checker */
+let blocks=[];
+const fmt=m=>(m>=60?Math.floor(m/60)+"h":"")+(m%60?m%60+"m":"");
+function drawTL(){
+ const total=blocks.reduce((a,b)=>a+b.m,0)||1;let cont=0,part=false,drive=0,bad=null;
+ const html=blocks.map(b=>{let cls=b.t;
+  if(b.t=="d"){cont+=b.m;drive+=b.m;if(cont>270){cls="x";bad=bad||"Over 4.5 hours driving without a qualifying break. Take 45 minutes, or 15 then 30."}}
+  else if(b.m>=45||(part&&b.m>=30)){cont=0;part=false}else if(b.m>=15)part=true;
+  return `<div class="${cls}" style="width:${b.m/total*100}%">${b.t=="b"?"Break ":""}${fmt(b.m)}</div>`}).join("");
+ $("#tl").innerHTML=html||'<div style="width:100%;color:var(--mute)">Add some blocks</div>';
+ if(drive>600)bad=bad||"Over 10 hours driving. That is beyond even the extended daily limit.";
+ const m=$("#hmsg");
+ if(!blocks.length){m.className="msg";m.textContent="";return}
+ m.className="msg "+(bad?"bad":"good");
+ m.textContent=bad||`Legal so far. ${fmt(drive)||"0m"} driving today${drive>540?", which uses one of your two 10 hour days this week":""}. Current stint ${fmt(cont)||"0m"} of 4h30m.`;
+}
+document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const[t,m]=b.dataset.add.split(",");blocks.push({t,m:+m});drawTL()});
+$("#undo").onclick=()=>{blocks.pop();drawTL()};$("#clr").onclick=()=>{blocks=[];drawTL()};
+$("#pLegal").onclick=()=>{blocks=[{t:"d",m:270},{t:"b",m:45},{t:"d",m:270}];drawTL()};
+$("#pSplit").onclick=()=>{blocks=[{t:"d",m:120},{t:"b",m:15},{t:"d",m:150},{t:"b",m:30},{t:"d",m:240}];drawTL()};
+drawTL();
+
+/* bridge checker */
+function drawBridge(){
+ const vh=+$("#vh").value||0,bh=((+$("#bft").value||0)*12+(+$("#bin").value||0))*0.0254;
+ const sc=170/Math.max(vh,bh,5.5),base=210,y=v=>base-v*sc,gap=bh-vh;
+ $("#bridge").innerHTML=`<rect x="0" y="${base}" width="400" height="20" fill="#5a6b7c"/>
+ <rect x="0" y="${y(bh)-30}" width="400" height="30" fill="#8a6d4a"/><line x1="0" y1="${y(bh)}" x2="400" y2="${y(bh)}" stroke="#c8102e" stroke-width="3"/>
+ <rect x="80" y="${y(vh)}" width="240" height="${vh*sc}" rx="4" fill="${gap<0?"#c8102e":"#0b5aa5"}" opacity=".9"/>
+ <text x="200" y="${y(vh)+24}" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">You ${vh.toFixed(2)} m</text>
+ <text x="10" y="${y(bh)-10}" fill="#fff" font-size="15" font-weight="800">Bridge ${bh.toFixed(2)} m</text>`;
+ const m=$("#bmsg");m.className="msg "+(gap<0.1?"bad":"good");
+ m.textContent=gap<0?`Will not fit. You are ${(-gap).toFixed(2)} m too tall. Find another route.`:gap<0.1?`Only ${(gap*100).toFixed(0)} cm spare. Too tight, road surfaces and loads vary. Divert.`:`Fits with ${(gap).toFixed(2)} m to spare.`;
+}
+["#vh","#bft","#bin"].forEach(s=>$(s).oninput=drawBridge);drawBridge();
+
+/* stopping bars */
+const sd=[[20,12],[30,23],[40,36],[50,53],[60,73],[70,96]];
+$("#stop").innerHTML=sd.map(([v,d])=>`<div><span>${v} mph</span><i style="width:${d/96*100}%">${d} m</i></div>`).join("");
+
+/* quiz */
+const Q=[
+["Hours","What is the normal maximum daily driving time?",["9 hours","8 hours","10 hours","11 hours"],"Normal daily driving is 9 hours. It can be extended to 10 hours, but only twice in a week."],
+["Hours","How many times a week can daily driving be extended to 10 hours?",["Twice","Once","Three times","Every day"],"Twice a week. A week runs from 00:00 Monday to 24:00 Sunday."],
+["Hours","After 4.5 hours of driving you must take a break of at least",["45 minutes","30 minutes","15 minutes","1 hour"],"45 minutes, unless you have already taken qualifying split breaks of 15 then 30 minutes."],
+["Hours","A 45 minute break can be split. Which split is allowed?",["15 minutes then 30 minutes","30 minutes then 15 minutes","Three breaks of 15 minutes","20 minutes then 25 minutes"],"Only 15 then 30, in that order. 30 then 15 does not count."],
+["Hours","What is the maximum driving in a single week?",["56 hours","48 hours","60 hours","90 hours"],"56 hours in a week. Watch the 90 hour fortnight limit too."],
+["Hours","What is the maximum driving in any two consecutive weeks?",["90 hours","112 hours","100 hours","96 hours"],"90 hours in any two weeks in a row, so two 56 hour weeks back to back is illegal."],
+["Hours","What is a regular daily rest period?",["11 hours","9 hours","8 hours","12 hours"],"11 hours. It can be split into 3 hours then 9 hours."],
+["Hours","How often can daily rest be reduced to 9 hours?",["3 times between weekly rests","Twice a week","Every day","Once a fortnight"],"Up to 3 reduced daily rests of at least 9 hours between any two weekly rests."],
+["Hours","A regular weekly rest is at least",["45 hours","24 hours","36 hours","48 hours"],"45 hours. It can be reduced to 24 hours under conditions, with the reduction made up later."],
+["Hours","Under working time rules, the most you can work in any single week is",["60 hours","48 hours","56 hours","70 hours"],"60 hours in a single week, as long as the average stays at 48 hours or less."],
+["Tachograph","On a tachograph, the crossed hammers symbol means",["Other work","Driving","Rest","Availability"],"Crossed hammers is other work, such as loading or paperwork."],
+["Tachograph","The box with a diagonal line symbol means",["Periods of availability","Other work","Break or rest","Driving"],"That symbol records availability, such as waiting time when you know in advance how long it will be."],
+["Tachograph","Your driver card is lost. You must report it to DVLA within",["7 days","24 hours","14 days","28 days"],"Within 7 days. You may drive for up to 15 days without it if you make printouts at the start and end of each day."],
+["Tachograph","How long is a digital tachograph driver card valid?",["5 years","1 year","3 years","10 years"],"Driver cards are valid for 5 years."],
+["Vehicle","What is the maximum width of most goods vehicles?",["2.55 metres","2.5 metres","2.6 metres","2.75 metres"],"2.55 m. Refrigerated vehicles may be 2.6 m because of their thicker insulated walls."],
+["Vehicle","What is the maximum length of a rigid goods vehicle?",["12 metres","10 metres","16.5 metres","18.75 metres"],"12 m for a rigid. 16.5 m is an artic and 18.75 m a drawbar combination."],
+["Vehicle","Your vehicle must display its height in the cab if it is over",["3 metres","4 metres","2.5 metres","5 metres"],"Vehicles over 3 m must show their height in the cab."],
+["Vehicle","A bridge has no height sign. What is the minimum clearance?",["16 ft 6 in (5.03 m)","14 ft 6 in (4.4 m)","13 ft (3.96 m)","18 ft (5.5 m)"],"Bridges without a height sign are at least 16 ft 6 in, about 5 m."],
+["Vehicle","At an arched bridge, where does the signed height usually apply?",["Over the middle of the road","At the kerb","Across the full width","Only on the left side"],"The arch is highest in the centre. Signs often show the width the height applies to, so you may need to use the middle of the road."],
+["Vehicle","What is the minimum legal tread depth for an LGV tyre?",["1 mm across three quarters of the width","1.6 mm across the full width","2 mm across the centre","0.8 mm anywhere"],"1 mm across at least three quarters of the breadth, with visible tread on the rest."],
+["Vehicle","Tyres older than how many years are banned on the front steered axles of an LGV?",["10 years","5 years","7 years","15 years"],"Tyres over 10 years old must not be used on front steered axles of heavy goods vehicles."],
+["Brakes","On a trailer air coupling, the red line is the",["Emergency line","Service line","Auxiliary line","Suzie line"],"Red is emergency (supply). Yellow is service."],
+["Brakes","Brake fade is usually caused by",["Overheating from long use, such as a long descent","Wet weather","Low tyre pressure","Using the exhaust brake"],"Continuous braking heats the brakes until they lose grip. Use a lower gear and endurance brakes on descents."],
+["Brakes","The low air pressure warning comes on while you are driving. You should",["Stop safely as soon as possible and not carry on","Pump the brake pedal","Carry on to the depot","Use only the parking brake"],"Low pressure means the brakes may fail. Stop safely and get it fixed."],
+["Brakes","Why do air tanks need draining?",["To remove water that could freeze or corrode","To release excess pressure","To clean the filters","To test the compressor"],"Moisture collects in the reservoirs. It can freeze in winter and damage the system."],
+["Brakes","Using an endurance brake (retarder) on an icy road may",["Lock the drive wheels and cause a skid","Make the brakes overheat","Damage the tachograph","Improve grip"],"Endurance brakes act on the drive wheels only, so on slippery roads they can cause a skid."],
+["Loads","A load restraint system must be able to hold what share of the load's weight forward?",["80%","50%","100%","25%"],"80% forward. Under hard braking the load wants to keep moving forward."],
+["Loads","What share of the load's weight must restraint hold sideways and rearward?",["50%","80%","20%","100%"],"50% sideways and 50% rearward."],
+["Loads","Who is responsible for making sure the load is secure?",["The driver, even if someone else loaded it","The loader only","The customer","The transport manager only"],"The driver. Operators share responsibility, but you are driving it, so check it."],
+["Loads","Carrying a high load will",["Raise the centre of gravity and increase rollover risk","Improve braking","Reduce fuel use","Make no difference"],"A higher centre of gravity makes the vehicle far more likely to roll on bends and roundabouts."],
+["Road","Speed limit for a goods vehicle over 7.5 t on a single carriageway in England?",["50 mph","40 mph","60 mph","30 mph"],"50 mph in England and Wales. It is 40 mph in Scotland."],
+["Road","Speed limit for a goods vehicle over 7.5 t on a single carriageway in Scotland?",["40 mph","50 mph","60 mph","45 mph"],"40 mph in Scotland, compared with 50 mph in England and Wales."],
+["Road","Speed limit for a goods vehicle over 7.5 t on a dual carriageway in England?",["60 mph","50 mph","56 mph","70 mph"],"60 mph in England and Wales, 50 mph in Scotland."],
+["Road","Speed limiters on large goods vehicles are set to",["56 mph","50 mph","60 mph","70 mph"],"56 mph (90 km/h)."],
+["Road","On a motorway with three or more lanes, which lane must you not use?",["The right hand lane","The left hand lane","The middle lane","The hard shoulder only"],"Goods vehicles over 7.5 t must not use the right hand lane of a motorway with three or more lanes, unless directed."],
+["Road","How should your following distance change in the wet?",["At least double it","Keep it the same","Add one second","Halve it"],"At least double. On ice it can be up to ten times."],
+["Road","Your long, slow vehicle needs to use a level crossing with a phone. You should",["Phone the signal operator before crossing","Cross quickly","Wait for a train to pass first","Sound the horn"],"Get permission from the signal operator so a train is not approaching while you cross."],
+["Road","Where are crosswinds most likely to affect you?",["Exposed bridges and gaps between buildings","In tunnels","In town centres","On slip roads only"],"Exposed places like bridges, open roads and gaps between buildings. An empty or high sided vehicle is worst affected."],
+["Road","Which helps fuel economy?",["Driving in the green band and block changing gears","Revving high in each gear","Heavy braking late","Idling to keep warm"],"Smooth driving, the green band of the rev counter and skipping gears where safe all save fuel."],
+["Road","Why make sure the fuel cap is secure?",["Spilled diesel makes the road very slippery","To stop theft","To reduce emissions","It is a tax rule"],"Diesel on the road is dangerous, especially for motorcyclists and in the wet."],
+["Driver","Driver CPC periodic training is",["35 hours every 5 years","7 hours every year","35 hours every 3 years","20 hours every 5 years"],"35 hours every 5 years to keep your Driver Qualification Card."],
+["Driver","From age 45, how often must an LGV licence be renewed with a medical?",["Every 5 years","Every 10 years","Every year","Every 3 years"],"Every 5 years from 45, then every year from 65."],
+["Driver","Which blind spot is the biggest danger to cyclists when you turn left?",["The nearside, beside the cab","Directly behind","The offside rear","Above the cab"],"Cyclists can be hidden alongside the nearside of the cab. Check the Class V and nearside mirrors."],
+["Driver","Long vehicle rear marker boards are needed on vehicles over",["13 metres","10 metres","12 metres","16.5 metres"],"Vehicles over 13 m need long vehicle markers."],
+["Driver","In the hazard perception test, what is the most you can score per hazard?",["5 points","10 points","3 points","1 point"],"5 points for an early response. 19 clips with 20 hazards makes 100 available, and you need 67."]
+];
+const topics=[...new Set(Q.map(q=>q[0]))];
+$("#topic").innerHTML='<option value="">All topics</option>'+topics.map(t=>`<option>${t}</option>`).join("");
+let stats=store.get("lgvStats",{}),missed=new Set(store.get("lgvMissed",[])),deck=[],qi=0,score=0;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function drawProg(){
+ $("#prog").innerHTML=topics.map(t=>{const s=stats[t]||{a:0,c:0},p=s.a?Math.round(s.c/s.a*100):0;
+  return `<div><span>${t}</span><span class="tr"><i style="width:${p}%;background:${p>=85?"var(--ok)":p>=60?"#b8860b":"var(--red)"}"></i></span><span>${s.a?p+"%":"none"}</span></div>`}).join("")+
+  `<p class="note">Aim for 85% or more in every topic. ${missed.size} question${missed.size==1?"":"s"} in your wrong pile.</p>`;
+}
+function begin(idx){if(!idx.length){$("#qbox").innerHTML='<p class="q">Nothing here yet.</p><p class="note">Answer some questions first. Anything you get wrong lands in this pile.</p>';return}deck=idx;qi=0;score=0;showQ()}
+function showQ(){
+ if(qi>=deck.length){const p=Math.round(score/deck.length*100);
+  $("#qbox").innerHTML=`<p class="q">You scored ${score} of ${deck.length} (${p}%)</p><div class="msg ${p>=85?"good":"bad"}">${p>=85?"That is a pass standard. Keep it there.":"Below the 85% pass mark. Read that topic again, then retry your wrong pile."}</div><div class="row" style="margin-top:12px"><button class="btn fill" id="again">Go again</button></div>`;
+  $("#again").onclick=()=>begin(shuffle(deck.slice()));return}
+ const n=deck[qi],[t,q,opts,ex]=Q[n],order=shuffle([0,1,2,3]);
+ $("#qbox").innerHTML=`<div class="qtop"><span>${t}</span><span>Question ${qi+1} of ${deck.length}, score ${score}</span></div><p class="q">${q}</p>`+
+  order.map(o=>`<button class="opt" data-o="${o}">${opts[o]}</button>`).join("")+'<div id="after"></div>';
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
+  if($("#qbox").dataset.done==qi+"_"+n)return;$("#qbox").dataset.done=qi+"_"+n;
+  const ok=b.dataset.o=="0";if(ok)score++;
+  document.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o=="0")x.classList.add("right");else if(x===b)x.classList.add("wrong")});
+  const s=stats[t]||{a:0,c:0};s.a++;if(ok)s.c++;stats[t]=s;ok?missed.delete(n):missed.add(n);
+  store.set("lgvStats",stats);store.set("lgvMissed",[...missed]);drawProg();
+  $("#after").innerHTML=`<div class="expl"><b>${ok?"Correct.":"Not quite."}</b> ${ex}</div><button class="btn fill" id="nq">${qi+1<deck.length?"Next question":"See score"}</button>`;
+  $("#nq").onclick=()=>{qi++;showQ()};$("#nq").focus();
+ });
+}
+$("#start").onclick=()=>{const t=$("#topic").value;begin(shuffle(Q.map((q,i)=>i).filter(i=>!t||Q[i][0]==t)))};
+$("#mock").onclick=()=>begin(shuffle(Q.map((q,i)=>i)).slice(0,25));
+$("#missed").onclick=()=>begin(shuffle([...missed]));
+$("#reset").onclick=()=>{stats={};missed=new Set();store.set("lgvStats",stats);store.set("lgvMissed",[]);drawProg()};
+drawProg();
+
+/* flashcards */
+let F=[
+["Normal daily driving limit?","9 hours (10 hours, twice a week)"],["Driving before a break?","4.5 hours, then 45 minutes"],["Allowed split break?","15 minutes then 30 minutes"],
+["Weekly driving limit?","56 hours"],["Fortnightly driving limit?","90 hours"],["Regular daily rest?","11 hours (or 3h then 9h)"],["Reduced daily rest?","9 hours, 3 times between weekly rests"],
+["Regular weekly rest?","45 hours (reduced: 24 hours)"],["Working time single week max?","60 hours, averaging 48"],["Speed limiter?","56 mph"],
+["Single carriageway, over 7.5 t?","50 mph England and Wales, 40 mph Scotland"],["Dual carriageway, over 7.5 t?","60 mph England and Wales, 50 mph Scotland"],
+["Max rigid length?","12 metres"],["Max width?","2.55 m (2.6 m refrigerated)"],["Show height in cab when over?","3 metres"],["Unsigned bridge clearance?","At least 16 ft 6 in (5.03 m)"],
+["Load restraint forward?","80% of load weight"],["Load restraint sideways and rearward?","50% of load weight"],["Red air line?","Emergency. Yellow is service."],
+["Min tyre tread?","1 mm across 3/4 of the width"],["Lost driver card?","Tell DVLA within 7 days, drive up to 15 days with printouts"],["Driver CPC?","35 hours every 5 years"],
+["Following gap in the wet?","At least double (4 seconds)"],["Hazard perception pass?","67 out of 100, 19 clips"],["Theory pass mark?","85 out of 100 in 1h 55m"]
+],fi=0;
+function drawCard(){$("#card").classList.remove("flip");$("#cf").textContent=F[fi][0];$("#cb").textContent=F[fi][1];$("#ccount").textContent=`Card ${fi+1} of ${F.length}`}
+const flip=()=>$("#card").classList.toggle("flip");
+$("#card").onclick=flip;$("#card").onkeydown=e=>{if(e.key==" "||e.key=="Enter"){e.preventDefault();flip()}};
+$("#next").onclick=()=>{fi=(fi+1)%F.length;drawCard()};$("#prev").onclick=()=>{fi=(fi-1+F.length)%F.length;drawCard()};
+$("#shuf").onclick=()=>{shuffle(F);fi=0;drawCard()};
+document.addEventListener("keydown",e=>{if(e.target.closest("input,select"))return;const r=$("#cards").getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){if(e.key=="ArrowRight")$("#next").click();if(e.key=="ArrowLeft")$("#prev").click()}});
+drawCard();
+}
+</script>
+</body>
+</html>
