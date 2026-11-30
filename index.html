@@ -34,6 +34,8 @@ nav .scroll{flex:1;display:flex;gap:4px;padding:8px max(2vw,8px);overflow-x:auto
 .pick button{min-height:52px;padding:6px 16px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;font:inherit;font-weight:900;font-size:18px;cursor:pointer;text-align:left;line-height:1.1}.pick small{display:block;font-size:13px;font-weight:600;opacity:.85}
 .pick button[aria-pressed=true]{background:#fff;color:#0b5aa5}.pick button:focus-visible,.navarr:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 [data-cls="2"] .c1only,[data-cls="1"] .c2only{display:none!important}
+.units{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.unit{border:2px solid var(--line);border-radius:12px;padding:8px 12px 12px;margin:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.unit legend{font-weight:800;padding:0 4px}.unit select{width:100%}.unit input{width:5.5em}.unit[data-u=m] .uf,.unit[data-u=ft] .um{display:none}
+@media(max-width:600px){.units{grid-template-columns:minmax(0,1fr)}}
 .lines{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 14px}.lines div{display:flex;align-items:center;gap:8px;font-weight:800}.lines i{width:34px;height:34px;border-radius:50%;border:5px solid #20272e}
 nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:10px 12px;border-radius:8px;min-height:44px}
 nav a:hover,nav a:focus-visible{background:var(--soft)}
@@ -274,10 +276,19 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
   </div>
   <div class="panel">
    <h3 style="margin-top:0">Will it fit?</h3>
-   <div class="row">
-    <label>Your height <input type="number" id="vh" value="4.1" step="0.05" min="2" max="6"> m</label>
-    <label>Bridge sign <input type="number" id="bft" value="13" min="6" max="20"> ft</label>
-    <label><input type="number" id="bin" value="6" min="0" max="11"> in</label>
+   <div class="units">
+    <fieldset class="unit" data-u="m" id="vG"><legend>Your vehicle height</legend>
+     <select id="vU" aria-label="Your vehicle height units"><option value="m" selected>metres</option><option value="ft">feet and inches</option></select>
+     <label class="um"><input type="number" id="vM" value="4.00" step="0.01" min="0" max="10"> m</label>
+     <label class="uf"><input type="number" id="vF" value="13" step="1" min="0" max="30"> ft</label>
+     <label class="uf"><input type="number" id="vI" value="1" step="1" min="0" max="11"> in</label>
+    </fieldset>
+    <fieldset class="unit" data-u="ft" id="bG"><legend>Bridge sign height</legend>
+     <select id="bU" aria-label="Bridge sign height units"><option value="m">metres</option><option value="ft" selected>feet and inches</option></select>
+     <label class="um"><input type="number" id="bM" value="4.34" step="0.01" min="0" max="10"> m</label>
+     <label class="uf"><input type="number" id="bF" value="14" step="1" min="0" max="30"> ft</label>
+     <label class="uf"><input type="number" id="bI" value="3" step="1" min="0" max="11"> in</label>
+    </fieldset>
    </div>
    <svg class="diagram" id="bridge" viewBox="0 0 400 230" role="img" aria-label="Lorry under bridge comparison"></svg>
    <div id="bmsg" class="msg"></div>
@@ -686,18 +697,28 @@ $("#pSplit").onclick=()=>{blocks=[{t:"d",m:120},{t:"b",m:15},{t:"d",m:150},{t:"b
 drawTL();
 
 /* bridge checker */
+const IN=0.0254,toM=p=>$(`#${p}U`).value=="m"?+$(`#${p}M`).value||0:((+$(`#${p}F`).value||0)*12+(+$(`#${p}I`).value||0))*IN;
+const both=m=>{const t=Math.round(m/IN);return `${m.toFixed(2)} m (${Math.floor(t/12)} ft ${t%12} in)`};
 function drawBridge(){
- const vh=+$("#vh").value||0,bh=((+$("#bft").value||0)*12+(+$("#bin").value||0))*0.0254;
+ const vh=toM("v"),bh=toM("b");
  const sc=170/Math.max(vh,bh,5.5),base=210,y=v=>base-v*sc,gap=bh-vh;
  $("#bridge").innerHTML=`<rect x="0" y="${base}" width="400" height="20" fill="#5a6b7c"/>
  <rect x="0" y="${y(bh)-30}" width="400" height="30" fill="#8a6d4a"/><line x1="0" y1="${y(bh)}" x2="400" y2="${y(bh)}" stroke="#c8102e" stroke-width="3"/>
- <rect x="80" y="${y(vh)}" width="240" height="${vh*sc}" rx="4" fill="${gap<0?"#c8102e":"#0b5aa5"}" opacity=".9"/>
- <text x="200" y="${y(vh)+24}" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">You ${vh.toFixed(2)} m</text>
- <text x="10" y="${y(bh)-10}" fill="#fff" font-size="15" font-weight="800">Bridge ${bh.toFixed(2)} m</text>`;
- const m=$("#bmsg");m.className="msg "+(gap<0.1?"bad":"good");
- m.textContent=gap<0?`Will not fit. You are ${(-gap).toFixed(2)} m too tall. Find another route.`:gap<0.1?`Only ${(gap*100).toFixed(0)} cm spare. Too tight, road surfaces and loads vary. Divert.`:`Fits with ${(gap).toFixed(2)} m to spare.`;
+ <rect x="60" y="${y(vh)}" width="280" height="${vh*sc}" rx="4" fill="${gap<0?"#c8102e":"#0b5aa5"}" opacity=".9"/>
+ <text x="200" y="${y(vh)+24}" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">You ${both(vh)}</text>
+ <text x="10" y="${y(bh)-10}" fill="#fff" font-size="15" font-weight="800">Bridge ${both(bh)}</text>`;
+ const m=$("#bmsg"),g=Math.abs(gap),gi=Math.round(g/IN);m.className="msg "+(gap<0.1?"bad":"good");
+ const gs=`${g.toFixed(2)} m (${gi>=12?Math.floor(gi/12)+" ft ":""}${gi%12} in)`;
+ m.textContent=gap<0?`Will not fit. You are ${gs} too tall. Find another route.`:gap<0.1?`Only ${gs} spare. Too tight, road surfaces and loads vary. Divert.`:`Fits with ${gs} to spare.`;
 }
-["#vh","#bft","#bin"].forEach(s=>$(s).oninput=drawBridge);drawBridge();
+["v","b"].forEach(p=>{
+ ["M","F","I"].forEach(k=>$(`#${p}${k}`).oninput=drawBridge);
+ const u=$(`#${p}U`);let prev=u.value;
+ u.onchange=()=>{const cur=u.value;u.value=prev;const m=toM(p);u.value=cur;prev=cur;
+  const t=Math.round(m/IN);$(`#${p}M`).value=m.toFixed(2);$(`#${p}F`).value=Math.floor(t/12);$(`#${p}I`).value=t%12;
+  $(`#${p}G`).dataset.u=cur;drawBridge()};
+});
+drawBridge();
 
 /* stopping bars */
 const sd=[[20,12],[30,23],[40,36],[50,53],[60,73],[70,96]];
