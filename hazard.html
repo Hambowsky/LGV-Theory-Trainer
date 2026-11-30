@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hazard Perception Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1317);--ink:light-dark(#111418,#eef1f4);--mute:light-dark(#4b5563,#a6b0bb);--line:light-dark(#d9dee4,#2a323b);--soft:light-dark(#f1f4f8,#182029);--blue:light-dark(#0b5aa5,#4a9be8);--blueF:#0b5aa5;--red:#c8102e;--yel:#ffd200;--ok:light-dark(#16794a,#4cc38a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+h1,h2,h3{line-height:1.05;margin:0 0 .4em;font-weight:900;text-wrap:balance}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}h3{font-size:19px}
+.hero{background:var(--blueF);color:#fff}.hero p{color:#dbe8f6;max-width:68ch}.hero a{color:#fff;font-weight:800}
+.screen{position:relative;aspect-ratio:16/9;background:#000;border-radius:14px;overflow:hidden}
+.screen>div,.screen iframe{position:absolute;inset:0;width:100%;height:100%}
+#hit{z-index:2;cursor:crosshair}
+#cover{z-index:3;display:grid;place-items:center;text-align:center;color:#fff;background:#0b1622;padding:20px;font-weight:800;font-size:clamp(18px,2.5vw,24px)}
+#cover[hidden]{display:none}
+.strip{position:relative;height:46px;margin-top:10px;background:var(--soft);border-radius:10px;overflow:hidden}
+.strip .w{position:absolute;top:0;bottom:0;display:grid;place-items:center;color:#fff;font-weight:900;font-size:13px}
+.strip .f{position:absolute;top:4px;width:0;height:38px;border-left:2px solid var(--ink)}
+.strip .f::after{content:"";position:absolute;left:0;top:0;border:7px solid transparent;border-left:12px solid var(--red)}
+.strip .now{position:absolute;top:0;bottom:0;left:0;background:color-mix(in srgb,var(--blue) 18%,transparent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:8px 14px;border-radius:10px;border:2px solid var(--blue);background:transparent;color:var(--blue);font:inherit;font-weight:800;cursor:pointer}
+.btn.fill{background:var(--blue);color:#fff}.btn.r{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,#hit:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+input,textarea{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+input[type=number]{width:6em}textarea{width:100%;min-height:120px;font-size:13px;font-family:ui-monospace,monospace}
+label{font-weight:700}
+.status{font-weight:800;margin:12px 0;min-height:1.6em}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,3vw,36px);align-items:start}
+.panel{border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:18px}
+.clip{border-top:1px solid var(--line);padding:12px 0}.clip:first-child{border-top:0}
+.clip b{display:block;font-size:17px}.clip small{color:var(--mute)}
+.hz{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;font-size:14px}
+.res td,.res th{padding:8px;border-bottom:1px solid var(--line);text-align:left}.res td.n{text-align:right;font-weight:900}
+table{border-collapse:collapse;width:100%}
+.msg{font-weight:800;padding:12px 14px;border-radius:10px;margin:10px 0}.good{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.bad{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.note{font-size:14px;color:var(--mute)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="band hero"><div class="wrap">
+ <p><a href="index.html">Back to the trainer</a></p>
+ <h1>Hazard perception practice</h1>
+ <p>Use YouTube clips to practise just like the real test. Tap the video when you see a hazard start to develop. The earlier you tap, the more you score, up to 5 per hazard. You need 67% to pass.</p>
+</div></header>
+
+<main class="band"><div class="wrap two">
+ <div>
+  <div class="screen">
+   <div id="yt"></div>
+   <div id="hit" tabindex="0" role="button" aria-label="Tap when you see a developing hazard"></div>
+   <div id="cover">Add a clip, or pick one from your list, to start.</div>
+  </div>
+  <div class="strip" id="strip" aria-label="Your clicks on this clip"><div class="now" id="now"></div></div>
+  <p class="status" id="status" aria-live="polite"></p>
+  <div class="row" id="ctl"></div>
+  <div id="results"></div>
+ </div>
+
+ <div>
+  <div class="panel">
+   <h2>Mock test</h2>
+   <p class="note">Plays every clip you've marked, one after another, then gives your score.</p>
+   <button class="btn fill" id="mock">Start mock test</button>
+  </div>
+  <div class="panel">
+   <h2>Add a clip</h2>
+   <form id="add">
+    <p><label>YouTube link<br><input id="url" required placeholder="https://www.youtube.com/watch?v=..." style="width:100%"></label></p>
+    <p><label>Name<br><input id="name" placeholder="Rural road, cyclist" style="width:100%"></label></p>
+    <div class="row">
+     <label>Start at <input type="number" id="s" min="0" step="1" value="0"> s</label>
+     <label>Stop at <input type="number" id="e" min="0" step="1" placeholder="end"> s</label>
+    </div>
+    <p class="note">Use start and stop to cut any intro or ending off the video.</p>
+    <button class="btn fill">Add clip</button>
+   </form>
+  </div>
+  <div class="panel">
+   <h2>Your clips</h2>
+   <div id="list"></div>
+  </div>
+  <details class="panel">
+   <summary><b>Share or back up your clips</b></summary>
+   <p class="note">Copy this to keep your clips safe or move them to another device. Saved in the site folder as <b>hazard-clips.json</b>, everyone who visits gets them.</p>
+   <textarea id="json" aria-label="Clips as JSON"></textarea>
+   <div class="row"><button class="btn" id="copy">Copy</button><button class="btn" id="imp">Load from box</button></div>
+  </details>
+ </div>
+</div></main>
+
+<script src="https://www.youtube.com/iframe_api"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const WIN=6; // default scoring window in seconds
+let clips=[],player=null,ready=false,mode="idle",cur=null,clicks=[],timer=null,queue=[],results=[];
+const save=()=>{store.set("lgvClips",clips);$("#json").value=JSON.stringify(clips,null,1);drawList()};
+const norm=d=>(Array.isArray(d)?d:[]).filter(c=>c&&vidOf(String(c.vid))).map(c=>({vid:vidOf(String(c.vid)),title:String(c.title||""),s:+c.s||0,e:+c.e||0,hz:(Array.isArray(c.hz)?c.hz:[]).slice(0,2).map(h=>({t:+h.t||0,len:+h.len||WIN}))}));
+const vidOf=u=>{u=u.trim();const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
+
+/* shared clips from the site, only if this browser has none */
+if(!clips.length)fetch("hazard-clips.json").then(r=>r.ok?r.json():[]).then(d=>{d=norm(d);if(d.length&&!clips.length){clips=d;save()}}).catch(()=>{});
+
+window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("yt",{playerVars:{controls:0,disablekb:1,fs:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3},events:{onReady:()=>{ready=true}}})};
+setTimeout(()=>{if(!ready)$("#cover").textContent="The video player couldn't load here. Open this page on your own site, for example lgv.redcherryit.com/hazard.html."},8000);
+
+function drawList(){
+ $("#list").innerHTML=clips.length?clips.map((c,i)=>`<div class="clip"><b>${esc(c.title||"Clip "+(i+1))}</b>
+  <small>${c.hz&&c.hz.length?c.hz.length+" hazard"+(c.hz.length>1?"s":"")+" marked":"Not marked yet"}</small>
+  ${(c.hz||[]).map((h,j)=>`<div class="hz">Hazard ${j+1}: starts <input type="number" step="0.1" min="0" value="${+h.t}" data-i="${i}" data-j="${j}" data-k="t" aria-label="Hazard ${j+1} start"> s, window <input type="number" step="0.5" min="1" value="${+h.len}" data-i="${i}" data-j="${j}" data-k="len" aria-label="Hazard ${j+1} window"> s</div>`).join("")}
+  <div class="row"><button class="btn" data-a="mark" data-i="${i}">Mark hazards</button><button class="btn fill" data-a="test" data-i="${i}" ${c.hz&&c.hz.length?"":"disabled"}>Practise</button><button class="btn r" data-a="del" data-i="${i}">Delete</button></div></div>`).join("")
+  :'<p class="note">No clips yet. Search YouTube for "hazard perception clip", copy the link and add it above.</p>';
+}
+$("#list").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.i;
+ if(b.dataset.a=="del"){clips.splice(i,1);save()}else{queue=[];results=[];run(clips[i],b.dataset.a)}};
+$("#list").onchange=e=>{const t=e.target;if(!t.dataset.k)return;const v=+t.value;if(v>=0){clips[+t.dataset.i].hz[+t.dataset.j][t.dataset.k]=v;save()}};
+
+$("#add").onsubmit=e=>{e.preventDefault();const vid=vidOf($("#url").value);
+ if(!vid){$("#status").textContent="That doesn't look like a YouTube link.";return}
+ clips.push({vid,title:$("#name").value.trim()||"Clip "+(clips.length+1),s:+$("#s").value||0,e:+$("#e").value||0,hz:[]});save();e.target.reset();
+ $("#status").textContent="Clip added. Now press Mark hazards on it.";};
+
+function run(c,m){
+ if(!ready){$("#status").textContent="The video player isn't ready yet.";return}
+ cur=c;mode=m;clicks=[];$("#results").innerHTML="";$("#ctl").innerHTML="";drawStrip();
+ $("#cover").hidden=true;
+ $("#status").textContent=m=="mark"?"Marking: tap the video the moment each hazard starts to develop (up to 2).":"Watch the road. Tap when you see a developing hazard.";
+ player.loadVideoById({videoId:c.vid,startSeconds:c.s||0,...(c.e?{endSeconds:c.e}:{})});
+ clearInterval(timer);timer=setInterval(tick,200);
+}
+const len=()=>{const d=(cur.e||player.getDuration()||0)-(cur.s||0);return d>0?d:1};
+const pos=t=>Math.min(100,Math.max(0,(t-(cur.s||0))/len()*100));
+function tick(){
+ const t=player.getCurrentTime(),st=player.getPlayerState();
+ $("#now").style.width=pos(t)+"%";
+ if(st===YT.PlayerState.ENDED||(cur.e&&t>=cur.e))finish();
+}
+function drawStrip(show){
+ let h='<div class="now" id="now"></div>';
+ if(show&&cur.hz)cur.hz.forEach(z=>{for(let b=0;b<5;b++){const a=z.t+b*z.len/5;h+=`<div class="w" style="left:${pos(a)}%;width:${pos(a+z.len/5)-pos(a)}%;background:${["#16794a","#3a8a3a","#6c8a1e","#b8860b","#c8102e"][b]}">${5-b}</div>`}});
+ h+=clicks.map(t=>`<div class="f" style="left:${pos(t)}%"></div>`).join("");
+ $("#strip").innerHTML=h;
+}
+function hit(){
+ if(mode=="idle"||!cur)return;
+ const t=player.getCurrentTime();clicks.push(t);drawStrip();
+ if(mode=="mark")$("#status").textContent=`Hazard ${Math.min(clicks.length,2)} marked at ${t.toFixed(1)} s.`+(clicks.length>2?" Only the first 2 count.":"");
+}
+$("#hit").addEventListener("pointerdown",hit);
+$("#hit").onkeydown=e=>{if(e.key==" "||e.key=="Enter"){e.preventDefault();hit()}};
+
+/* ponytail: pattern check is a heuristic (4 taps in 2 s, or over 15 in a clip); DVSA's exact rule is not published */
+const cheat=()=>clicks.length>15||clicks.some((t,i)=>i>=3&&t-clicks[i-3]<=2);
+const score=()=>cheat()?0:(cur.hz||[]).reduce((sum,z)=>{const c=clicks.find(t=>t>=z.t&&t<z.t+z.len);return sum+(c==null?0:5-Math.floor((c-z.t)/(z.len/5)))},0);
+
+function finish(){
+ clearInterval(timer);player.pauseVideo();const m=mode;mode="idle";
+ if(m=="mark"){
+  cur.hz=clicks.slice(0,2).map(t=>({t:+t.toFixed(1),len:WIN}));save();drawStrip(true);
+  $("#status").textContent=cur.hz.length?"Saved. The coloured bands show the scoring windows. Adjust the times in your list if needed.":"No hazards marked. Try again and tap when one starts.";
+  $("#ctl").innerHTML='<button class="btn fill" id="again">Practise this clip</button>';$("#again").onclick=()=>{results=[];run(cur,"test")};
+  if(!cur.hz.length)$("#ctl").innerHTML="";return;
+ }
+ const s=score(),max=5*cur.hz.length;results.push({title:cur.title,s,max,cheat:cheat()});drawStrip(true);
+ $("#status").textContent=cheat()?"Clicking pattern detected: this clip scores 0. Tap once or twice per hazard.":`You scored ${s} out of ${max} on this clip.`;
+ if(queue.length){$("#ctl").innerHTML='<button class="btn fill" id="nx">Next clip</button>';$("#nx").onclick=()=>run(queue.shift(),"test")}
+ else if(results.length>1)showTotal();
+ else{$("#ctl").innerHTML='<button class="btn" id="again">Try again</button>';$("#again").onclick=()=>{results=[];run(cur,"test")}}
+}
+function showTotal(){
+ const s=results.reduce((a,r)=>a+r.s,0),m=results.reduce((a,r)=>a+r.max,0),p=m?Math.round(s/m*100):0;
+ $("#results").innerHTML=`<div class="msg ${p>=67?"good":"bad"}">Mock test: ${s} out of ${m} (${p}%). ${p>=67?"That's a pass standard.":"Below the 67% pass mark. Tap earlier, as soon as a hazard starts to develop."}</div>
+ <table class="res"><thead><tr><th>Clip</th><th style="text-align:right">Score</th></tr></thead><tbody>${results.map(r=>`<tr><td>${esc(r.title)}${r.cheat?" (pattern clicking)":""}</td><td class="n">${r.s}/${r.max}</td></tr>`).join("")}</tbody></table>`;
+}
+$("#mock").onclick=()=>{const m=clips.filter(c=>c.hz&&c.hz.length);
+ if(!m.length){$("#status").textContent="Mark at least one clip first.";return}
+ results=[];queue=m.slice(1);run(m[0],"test")};
+
+$("#copy").onclick=()=>navigator.clipboard.writeText($("#json").value).then(()=>$("#copy").textContent="Copied",()=>{$("#json").select()});
+$("#imp").onclick=()=>{try{const d=JSON.parse($("#json").value);if(!Array.isArray(d))throw 0;clips=norm(d);save();$("#status").textContent=`Loaded ${clips.length} clips.`}catch(e){$("#status").textContent="That box doesn't contain valid clips."}};
+clips=norm(store.get("lgvClips",[]));save();
+}
+</script>
+</body>
+</html>
