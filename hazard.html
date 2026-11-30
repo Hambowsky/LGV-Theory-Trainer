@@ -56,7 +56,7 @@ table{border-collapse:collapse;width:100%}
   <div class="screen">
    <div id="yt"></div>
    <div id="hit" tabindex="0" role="button" aria-label="Tap when you see a developing hazard"></div>
-   <div id="cover">Add a clip, or pick one from your list, to start.</div>
+   <div id="cover"></div>
   </div>
   <div class="strip" id="strip" aria-label="Your clicks on this clip"><div class="now" id="now"></div></div>
   <p class="status" id="status" aria-live="polite"></p>
@@ -113,11 +113,14 @@ const norm=d=>(Array.isArray(d)?d:[]).filter(c=>c&&vidOf(String(c.vid))).map(c=>
 const vidOf=u=>{u=u.trim();const m=u.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([\w-]{11})/);return m?m[1]:/^[\w-]{11}$/.test(u)?u:null};
 
 /* shared clips from the site, only if this browser has none */
-if(store.get("lgvClips",null)===null)fetch("hazard-clips.json").then(r=>r.ok?r.json():[]).then(d=>{d=norm(d);if(d.length){const have=new Set(clips.map(c=>c.vid+"@"+c.s));clips=clips.concat(d.filter(c=>!have.has(c.vid+"@"+c.s)));save()}}).catch(()=>{});
+fetch("hazard-clips.json").then(r=>r.ok?r.json():[]).then(d=>{d=norm(d);if(d.length){const have=new Set(clips.map(c=>c.vid+"@"+c.s));clips=clips.concat(d.filter(c=>!have.has(c.vid+"@"+c.s)));save()}}).catch(()=>{});
 
 window.onYouTubeIframeAPIReady=()=>{player=new YT.Player("yt",{playerVars:{controls:0,disablekb:1,fs:0,rel:0,playsinline:1,modestbranding:1,iv_load_policy:3},events:{onReady:()=>{ready=true}}})};
 setTimeout(()=>{if(!ready)$("#cover").textContent="The video player couldn't load here. Open this page on your own site, for example lgv.redcherryit.com/hazard.html."},8000);
 
+function coverIdle(){const c=$("#cover");c.hidden=false;
+ c.innerHTML=clips.length?'<div><p style="margin:0 0 14px">Ready when you are.</p><button class="btn fill" id="cgo" style="background:#fff;color:#0b5aa5;border-color:#fff">Start mock test</button><p style="margin:14px 0 0;font-size:15px;font-weight:600">or press Practise on any clip in your list</p></div>':"Add a clip in the list to start.";
+ const g=$("#cgo");if(g)g.onclick=()=>$("#mock").click();}
 function drawList(){
  $("#list").innerHTML=clips.length?clips.map((c,i)=>`<div class="clip"><b>${esc(c.title||"Clip "+(i+1))}</b>
   <small>${c.hz&&c.hz.length?c.hz.length+" hazard"+(c.hz.length>1?"s":"")+" marked":"Not marked yet"}</small>
@@ -195,7 +198,7 @@ $("#mock").onclick=()=>{const m=clips.slice();
 $("#restore").onclick=()=>{const have=new Set(clips.map(c=>c.vid+"@"+c.s));clips=clips.concat(norm(BUILTIN).filter(c=>!have.has(c.vid+"@"+c.s)));save();$("#status").textContent="Built in clips added."};
 $("#copy").onclick=()=>navigator.clipboard.writeText($("#json").value).then(()=>$("#copy").textContent="Copied",()=>{$("#json").select()});
 $("#imp").onclick=()=>{try{const d=JSON.parse($("#json").value);if(!Array.isArray(d))throw 0;clips=norm(d);save();$("#status").textContent=`Loaded ${clips.length} clips.`}catch(e){$("#status").textContent="That box doesn't contain valid clips."}};
-clips=norm(store.get("lgvClips",null)??BUILTIN);save();
+clips=norm(store.get("lgvClips",[]));if(!clips.length)clips=norm(BUILTIN);save();coverIdle();
 }
 </script>
 </body>
