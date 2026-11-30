@@ -27,8 +27,14 @@ p{max-width:68ch}
 .facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
 .fact{border:2px solid #fff;border-radius:10px;padding:8px 14px;line-height:1.1}
 .fact b{display:block;font-size:28px;font-weight:900}.fact span{font-size:13px;color:#dbe8f6}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .scroll{display:flex;gap:4px;padding:8px max(5vw,16px);overflow-x:auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center}
+nav .scroll{flex:1;display:flex;gap:4px;padding:8px max(2vw,8px);overflow-x:auto;scrollbar-width:none}nav .scroll::-webkit-scrollbar{display:none}
+.navarr{flex:none;width:44px;height:44px;margin:0 4px;border-radius:50%;border:2px solid var(--blue);background:var(--blue);color:#fff;display:grid;place-items:center;cursor:pointer}.navarr[hidden]{display:none}
+.pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px}.pick span{font-weight:800;width:100%}
+.pick button{min-height:52px;padding:6px 16px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;font:inherit;font-weight:900;font-size:18px;cursor:pointer;text-align:left;line-height:1.1}.pick small{display:block;font-size:13px;font-weight:600;opacity:.85}
+.pick button[aria-pressed=true]{background:#fff;color:#0b5aa5}.pick button:focus-visible,.navarr:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+[data-cls="2"] .c1only,[data-cls="1"] .c2only{display:none!important}
+.lines{display:flex;gap:14px;flex-wrap:wrap;margin:6px 0 14px}.lines div{display:flex;align-items:center;gap:8px;font-weight:800}.lines i{width:34px;height:34px;border-radius:50%;border:5px solid #20272e}
 nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:700;padding:10px 12px;border-radius:8px;min-height:44px}
 nav a:hover,nav a:focus-visible{background:var(--soft)}
 .alt{background:var(--soft)}
@@ -82,7 +88,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
 @media(max-width:600px){table{font-size:14px}.prog div{grid-template-columns:6.5em minmax(0,1fr) 3em}}
 </style>
 </head>
-<body>
+<body data-cls="2">
 
 <header class="band hero">
  <div class="wrap">
@@ -96,8 +102,14 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
     <div class="fact"><b>19</b><span>hazard clips</span></div>
     <div class="fact"><b>67/100</b><span>hazard pass</span></div>
    </div>
+   <div class="pick" role="group" aria-label="Choose your licence">
+    <span>I'm studying for</span>
+    <button type="button" data-cls="2">Class 2 <small>C, rigid</small></button>
+    <button type="button" data-cls="1">Class 1 <small>C+E, artic</small></button>
+   </div>
+   <p class="note" style="color:#dbe8f6;margin-top:8px">The theory test is the same for both. Class 1 adds the artic section, questions and flashcards.</p>
   </div>
-  <svg class="diagram" viewBox="0 0 640 330" role="img" aria-label="Rigid lorry with maximum legal dimensions">
+  <svg class="diagram c2only" viewBox="0 0 640 330" role="img" aria-label="Rigid lorry with maximum legal dimensions">
    <rect x="0" y="262" width="640" height="68" fill="#08467f"/>
    <rect x="0" y="262" width="640" height="4" fill="#ffd200"/>
    <g>
@@ -122,12 +134,31 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
    <text x="612" y="160" font-size="15" font-weight="800" fill="#fff" transform="rotate(90 612 160)" text-anchor="middle">height: show in cab if over 3 m</text>
    <text x="20" y="306" font-size="16" font-weight="800" fill="#fff">2.55 m max width (2.6 m refrigerated)</text>
   </svg>
+  <svg class="diagram c1only" viewBox="0 0 640 330" role="img" aria-label="Articulated lorry with maximum legal dimensions">
+   <rect x="0" y="262" width="640" height="68" fill="#08467f"/>
+   <rect x="0" y="262" width="640" height="4" fill="#ffd200"/>
+   <rect x="150" y="80" width="420" height="140" rx="6" fill="#ffffff"/>
+   <rect x="150" y="80" width="420" height="14" fill="#dbe8f6"/>
+   <path d="M40 230 V128 Q42 100 72 98 H125 V230 Z" fill="#c8102e"/>
+   <path d="M54 146 V120 Q56 110 70 110 H112 V146 Z" fill="#cfe3f7"/>
+   <rect x="125" y="210" width="80" height="14" rx="3" fill="#20272e"/>
+   <rect x="38" y="228" width="170" height="14" rx="3" fill="#20272e"/>
+   <rect x="440" y="220" width="130" height="14" rx="3" fill="#20272e"/>
+   <rect x="240" y="220" width="8" height="40" fill="#9aa7b4"/>
+   <g fill="#20272e" stroke="#9aa7b4" stroke-width="6"><circle cx="85" cy="250" r="24"/><circle cx="175" cy="250" r="24"/><circle cx="460" cy="250" r="24"/><circle cx="510" cy="250" r="24"/><circle cx="560" cy="250" r="24"/></g>
+   <text x="360" y="160" text-anchor="middle" font-size="22" font-weight="900" fill="#0b5aa5">ARTIC, CATEGORY C+E</text>
+   <text x="360" y="186" text-anchor="middle" font-size="15" fill="#4b5563">up to 44 tonnes on 6 axles</text>
+   <g stroke="#fff" stroke-width="2"><line x1="40" y1="40" x2="570" y2="40"/><line x1="40" y1="32" x2="40" y2="48"/><line x1="570" y1="32" x2="570" y2="48"/></g>
+   <rect x="225" y="26" width="190" height="28" rx="4" fill="#0b5aa5"/>
+   <text x="320" y="46" text-anchor="middle" font-size="17" font-weight="800" fill="#fff">16.5 m max length</text>
+   <text x="20" y="306" font-size="16" font-weight="800" fill="#fff">2.55 m max width, drawbar up to 18.75 m</text>
+  </svg>
  </div>
 </header>
 
-<nav aria-label="Sections"><div class="scroll">
- <a href="#numbers">Key numbers</a><a href="#hours">Drivers' hours</a><a href="#tacho">Tachograph</a><a href="#vehicle">Size and weight</a><a href="#blind">Blind spots</a><a href="#brakes">Brakes</a><a href="#loads">Loads</a><a href="#road">Speed and stopping</a><a href="#hazard">Hazard perception</a><a href="#class1">Class 1</a><a href="#livestock">Live stock</a><a href="#cpc">Driver CPC</a><a href="#quiz">Quiz</a><a href="#cards">Flashcards</a>
-</div></nav>
+<nav aria-label="Sections"><button class="navarr l" type="button" aria-label="Scroll sections left"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button><div class="scroll" id="navs">
+ <a href="#numbers">Key numbers</a><a href="#hours">Drivers' hours</a><a href="#tacho">Tachograph</a><a href="#vehicle">Size and weight</a><a href="#blind">Blind spots</a><a href="#brakes">Brakes</a><a href="#loads">Loads</a><a href="#road">Speed and stopping</a><a href="#hazard">Hazard perception</a><a href="#class1" class="c1only">Class 1</a><a href="#livestock">Live stock</a><a href="#cpc">Driver CPC</a><a href="#quiz">Quiz</a><a href="#cards">Flashcards</a>
+</div><button class="navarr r" type="button" aria-label="Scroll sections right"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3"/></svg></button></nav>
 
 <section class="band" id="numbers"><div class="wrap">
  <h2>The numbers you must know cold</h2>
@@ -307,7 +338,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
  <div class="two" style="margin-top:20px">
   <ul class="key">
    <li>Build up full air pressure before moving. <b>Low pressure warning while driving: stop safely as soon as you can</b> and do not carry on.</li>
-   <li>Trailer lines: <b>red is emergency</b> (supply), <b>yellow is service</b>.</li>
+   <li>Trailer lines: <b>red is emergency</b> (supply), <b>yellow is service</b>, <b>blue is auxiliary</b> (fitted on some vehicles).</li>
    <li><b>Brake fade</b> comes from overheated brakes on long descents. Select a lower gear early and use endurance brakes.</li>
   </ul>
   <ul class="key">
@@ -407,7 +438,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
  </div>
 </div></section>
 
-<section class="band alt" id="class1"><div class="wrap">
+<section class="band alt c1only" id="class1"><div class="wrap">
  <h2>Class 1: artics and drawbars</h2>
  <p>Class 1 (Category C+E) is a lorry pulling a heavy trailer. The theory test is the same one you sit for Class 2. Since November 2021 you can learn and test straight in an artic without passing Class 2 first.</p>
  <div class="two">
@@ -427,6 +458,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
    </g>
   </svg>
   <div>
+   <div class="lines" aria-label="Trailer air line colours"><div><i style="background:#c8102e"></i>Emergency</div><div><i style="background:#ffd200"></i>Service</div><div><i style="background:#1f6fd1"></i>Auxiliary</div></div>
    <table>
     <thead><tr><th>Class 1 limits</th><th style="text-align:right">Max</th></tr></thead>
     <tbody>
@@ -441,7 +473,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
     <li><b>Off tracking:</b> on a bend, the trailer wheels follow a tighter line than the cab. Take a wider line, and watch the nearside mirror for kerbs, posts and cyclists.</li>
     <li><b>Jackknife:</b> the tractor's drive wheels lock or skid and the trailer pushes the cab round. You avoid it by braking in a straight line, early and gently.</li>
     <li><b>Trailer swing:</b> the trailer wheels lock and the back end slides out. Empty and lightly loaded trailers lock up most easily.</li>
-    <li>Trailer air lines: <b>red is emergency</b>, <b>yellow is service</b>.</li>
+    <li>Trailer air lines: <b>red is emergency</b>, <b>yellow is service</b>, <b>blue is auxiliary</b>. Colours shown above.</li>
    </ul>
   </div>
  </div>
@@ -695,7 +727,7 @@ const Q=[
 ["Vehicle","At an arched bridge, where does the signed height usually apply?",["Over the middle of the road","At the kerb","Across the full width","Only on the left side"],"The arch is highest in the centre. Signs often show the width the height applies to, so you may need to use the middle of the road."],
 ["Vehicle","What is the minimum legal tread depth for an LGV tyre?",["1 mm across three quarters of the width","1.6 mm across the full width","2 mm across the centre","0.8 mm anywhere"],"1 mm across at least three quarters of the breadth, with visible tread on the rest."],
 ["Vehicle","Tyres older than how many years are banned on the front steered axles of an LGV?",["10 years","5 years","7 years","15 years"],"Tyres over 10 years old must not be used on front steered axles of heavy goods vehicles."],
-["Brakes","On a trailer air coupling, the red line is the",["Emergency line","Service line","Auxiliary line","Suzie line"],"Red is emergency (supply). Yellow is service."],
+["Brakes","On a trailer air coupling, the red line is the",["Emergency line","Service line","Auxiliary line","Suzie line"],"Red is emergency (supply). Yellow is service. Blue, where fitted, is auxiliary."],
 ["Brakes","Brake fade is usually caused by",["Overheating from long use, such as a long descent","Wet weather","Low tyre pressure","Using the exhaust brake"],"Continuous braking heats the brakes until they lose grip. Use a lower gear and endurance brakes on descents."],
 ["Brakes","The low air pressure warning comes on while you are driving. You should",["Stop safely as soon as possible and not carry on","Pump the brake pedal","Carry on to the depot","Use only the parking brake"],"Low pressure means the brakes may fail. Stop safely and get it fixed."],
 ["Brakes","Why do air tanks need draining?",["To remove water that could freeze or corrode","To release excess pressure","To clean the filters","To test the compressor"],"Moisture collects in the reservoirs. It can freeze in winter and damage the system."],
@@ -719,6 +751,7 @@ const Q=[
 ["Driver","Which blind spot is the biggest danger to cyclists when you turn left?",["The nearside, beside the cab","Directly behind","The offside rear","Above the cab"],"Cyclists can be hidden alongside the nearside of the cab. Check the Class V and nearside mirrors."],
 ["Driver","Long vehicle rear marker boards are needed on vehicles over",["13 metres","10 metres","12 metres","16.5 metres"],"Vehicles over 13 m need long vehicle markers."],
 ["Driver","In the hazard perception test, what is the most you can score per hazard?",["5 points","10 points","3 points","1 point"],"5 points for an early response. 19 clips with 20 hazards makes 100 available, and you need 67."],
+["Class 1","On a three line trailer air system, the blue line is the",["Auxiliary line","Emergency line","Service line","Electrical lead"],"Red is emergency, yellow is service and blue is auxiliary."],
 ["Class 1","What is the maximum length of an articulated lorry?",["16.5 metres","12 metres","18.75 metres","15 metres"],"16.5 m for an artic. A drawbar combination can be 18.75 m, and a rigid 12 m."],
 ["Class 1","What is the maximum length of a drawbar combination?",["18.75 metres","16.5 metres","20 metres","12 metres"],"18.75 m for a lorry and drawbar trailer."],
 ["Class 1","What is the maximum gross weight of a 6 axle artic?",["44 tonnes","40 tonnes","38 tonnes","32 tonnes"],"44 tonnes on 6 axles."],
@@ -757,14 +790,17 @@ const Q=[
 ["CPC","What must you carry while driving professionally?",["Your Driver Qualification Card","Your module 2 pass letter","Your training certificates","Your theory pass letter"],"The Driver Qualification Card (DQC) is your proof of CPC."],
 ["CPC","Which part is the on road driving test?",["Part 3b","Part 3a","Part 4","Part 2"],"Part 3a is the off road exercises, part 3b is on the road, and part 4 is the practical demonstration around the vehicle."]
 ];
-const topics=[...new Set(Q.map(q=>q[0]))];
-$("#topic").innerHTML='<option value="">All topics</option>'+topics.map(t=>`<option>${t}</option>`).join("");
+const allTopics=[...new Set(Q.map(q=>q[0]))];
+let cls=store.get("lgvCls","2");
+const topics=()=>allTopics.filter(t=>cls=="1"||t!="Class 1"),ok=i=>cls=="1"||Q[i][0]!="Class 1";
+const fillTopics=()=>{$("#topic").innerHTML='<option value="">All topics</option>'+topics().map(t=>`<option>${t}</option>`).join("")};
 let stats=store.get("lgvStats",{}),missed=new Set(store.get("lgvMissed",[])),deck=[],qi=0,score=0;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function drawProg(){
- $("#prog").innerHTML=topics.map(t=>{const s=stats[t]||{a:0,c:0},p=s.a?Math.round(s.c/s.a*100):0;
+ const nm=[...missed].filter(ok).length;
+ $("#prog").innerHTML=topics().map(t=>{const s=stats[t]||{a:0,c:0},p=s.a?Math.round(s.c/s.a*100):0;
   return `<div><span>${t}</span><span class="tr"><i style="width:${p}%;background:${p>=85?"var(--ok)":p>=60?"#b8860b":"var(--red)"}"></i></span><span>${s.a?p+"%":"none"}</span></div>`}).join("")+
-  `<p class="note">Aim for 85% or more in every topic. ${missed.size} question${missed.size==1?"":"s"} in your wrong pile.</p>`;
+  `<p class="note">Aim for 85% or more in every topic. ${nm} question${nm==1?"":"s"} in your wrong pile.</p>`;
 }
 function begin(idx){if(!idx.length){$("#qbox").innerHTML='<p class="q">Nothing here yet.</p><p class="note">Answer some questions first. Anything you get wrong lands in this pile.</p>';return}deck=idx;qi=0;score=0;showQ()}
 function showQ(){
@@ -784,39 +820,49 @@ function showQ(){
   $("#nq").onclick=()=>{qi++;showQ()};$("#nq").focus();
  });
 }
-$("#start").onclick=()=>{const t=$("#topic").value;begin(shuffle(Q.map((q,i)=>i).filter(i=>!t||Q[i][0]==t)))};
-$("#mock").onclick=()=>begin(shuffle(Q.map((q,i)=>i)).slice(0,25));
-$("#missed").onclick=()=>begin(shuffle([...missed]));
+$("#start").onclick=()=>{const t=$("#topic").value;begin(shuffle(Q.map((q,i)=>i).filter(i=>ok(i)&&(!t||Q[i][0]==t))))};
+$("#mock").onclick=()=>begin(shuffle(Q.map((q,i)=>i).filter(ok)).slice(0,25));
+$("#missed").onclick=()=>begin(shuffle([...missed].filter(ok)));
 $("#reset").onclick=()=>{stats={};missed=new Set();store.set("lgvStats",stats);store.set("lgvMissed",[]);drawProg()};
-drawProg();
 
 /* flashcards */
-let F=[
+const AF=[
 ["Normal daily driving limit?","9 hours (10 hours, twice a week)"],["Driving before a break?","4.5 hours, then 45 minutes"],["Allowed split break?","15 minutes then 30 minutes"],
 ["Weekly driving limit?","56 hours"],["Fortnightly driving limit?","90 hours"],["Regular daily rest?","11 hours (or 3h then 9h)"],["Reduced daily rest?","9 hours, 3 times between weekly rests"],
 ["Regular weekly rest?","45 hours (reduced: 24 hours)"],["Working time single week max?","60 hours, averaging 48"],["Speed limiter?","56 mph"],
 ["Single carriageway, over 7.5 t?","50 mph England and Wales, 40 mph Scotland"],["Dual carriageway, over 7.5 t?","60 mph England and Wales, 50 mph Scotland"],
 ["Max rigid length?","12 metres"],["Max width?","2.55 m (2.6 m refrigerated)"],["Show height in cab when over?","3 metres"],["Unsigned bridge clearance?","At least 16 ft 6 in (5.03 m)"],
-["Load restraint forward?","80% of load weight"],["Load restraint sideways and rearward?","50% of load weight"],["Red air line?","Emergency. Yellow is service."],
+["Load restraint forward?","80% of load weight"],["Load restraint sideways and rearward?","50% of load weight"],["Air line colours?","Red emergency, yellow service, blue auxiliary"],
 ["Min tyre tread?","1 mm across 3/4 of the width"],["Lost driver card?","Tell DVLA within 7 days, drive up to 15 days with printouts"],["Driver CPC?","35 hours every 5 years"],
 ["Following gap in the wet?","At least double (4 seconds)"],["Hazard perception pass?","67 out of 100, 19 clips"],["Theory pass mark?","85 out of 100 in 1h 55m"],
-["Max artic length?","16.5 metres"],["Max drawbar length?","18.75 metres"],["Max artic weight?","44 tonnes on 6 axles"],
-["Off tracking?","Trailer wheels cut in on bends, so swing wide"],["Jackknife?","Tractor wheels lock, trailer pushes the cab round"],
-["First check before coupling?","Trailer parking brake is on"],["After the jaws lock?","Tug test, then fit the dog clip"],["Uncouple where?","Firm, level ground"],
-["Part 3a?","Off road: S reverse, uncouple and recouple"],
+["Max artic length?","16.5 metres",1],["Max drawbar length?","18.75 metres",1],["Max artic weight?","44 tonnes on 6 axles",1],
+["Off tracking?","Trailer wheels cut in on bends, so swing wide",1],["Jackknife?","Tractor wheels lock, trailer pushes the cab round",1],
+["First check before coupling?","Trailer parking brake is on",1],["After the jaws lock?","Tug test, then fit the dog clip",1],["Uncouple where?","Firm, level ground",1],
+["Part 3a?","Off road: S reverse, uncouple and recouple",1],
 ["Live stock: how to brake?","Early and gently, take bends slowly"],["Live stock: why partitions?","Stop the load surging as one mass"],
 ["Type 1 authorisation?","Over 65 km, up to 8 hours"],["Type 2 authorisation?","Journeys over 8 hours"],["Certificate of competence?","Drivers and attendants carrying farm animals over 65 km"],
 ["Cattle in an approved vehicle?","14h, 1h rest, 14h, then 24h unloaded"],["Live stock in a standard vehicle?","8 hours max"],
 ["CPC module 2?","7 case studies, 50 questions, 1h 15m, pass 40"],["CPC module 4?","5 topics, 80/100 overall, 15+ in each"],
 ["Module 2 pass lasts?","2 years to pass module 4"],["E-learning towards 35 hours?","12 hours max"],["National CPC?","UK only, 3.5 hour courses allowed"],["Proof of CPC?","Driver Qualification Card (DQC)"]
-],fi=0;
+];let F=[],fi=0;
 function drawCard(){$("#card").classList.remove("flip");$("#cf").textContent=F[fi][0];$("#cb").textContent=F[fi][1];$("#ccount").textContent=`Card ${fi+1} of ${F.length}`}
 const flip=()=>$("#card").classList.toggle("flip");
 $("#card").onclick=flip;$("#card").onkeydown=e=>{if(e.key==" "||e.key=="Enter"){e.preventDefault();flip()}};
 $("#next").onclick=()=>{fi=(fi+1)%F.length;drawCard()};$("#prev").onclick=()=>{fi=(fi-1+F.length)%F.length;drawCard()};
 $("#shuf").onclick=()=>{shuffle(F);fi=0;drawCard()};
 document.addEventListener("keydown",e=>{if(e.target.closest("input,select"))return;const r=$("#cards").getBoundingClientRect();if(r.top<innerHeight&&r.bottom>0){if(e.key=="ArrowRight")$("#next").click();if(e.key=="ArrowLeft")$("#prev").click()}});
-drawCard();
+function setCls(c){cls=c;store.set("lgvCls",c);document.body.dataset.cls=c;
+ document.querySelectorAll(".pick button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cls==c));
+ fillTopics();drawProg();F=AF.filter(x=>c=="1"||!x[2]);fi=0;drawCard();navArr();
+ $("#qbox").innerHTML='<p class="q">Pick a topic or a mock, then press Start.</p><p class="note">These are revision questions written for this trainer to test the same rules. They are not the official DVSA bank.</p>';}
+document.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>setCls(b.dataset.cls));
+
+/* nav arrows */
+const ns=$("#navs"),la=$(".navarr.l"),ra=$(".navarr.r");
+function navArr(){la.hidden=ns.scrollLeft<4;ra.hidden=ns.scrollLeft+ns.clientWidth>=ns.scrollWidth-4}
+la.onclick=()=>ns.scrollBy({left:-ns.clientWidth*.7,behavior:"smooth"});ra.onclick=()=>ns.scrollBy({left:ns.clientWidth*.7,behavior:"smooth"});
+ns.addEventListener("scroll",navArr,{passive:true});new ResizeObserver(navArr).observe(ns);
+setCls(cls);
 }
 </script>
 </body>
