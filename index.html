@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b5aa5">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LGV Trainer">
 <title>LGV Class 1 and 2 Theory Trainer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
@@ -95,7 +102,8 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
 <header class="band hero">
  <div class="wrap">
   <div>
-   <h1>LGV Class 1 and 2 theory trainer</h1>
+   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="mark"><rect x="2" y="2" width="116" height="116" rx="26" fill="#fff"/><rect x="20" y="18" width="20" height="78" rx="3" fill="#0b5aa5"/><rect x="20" y="80" width="80" height="16" rx="3" fill="#0b5aa5"/><rect x="47" y="30" width="5" height="12" rx="1.5" fill="#0b5aa5"/><rect x="96" y="30" width="5" height="12" rx="1.5" fill="#0b5aa5"/><rect x="54" y="20" width="40" height="22" rx="4" fill="#0b5aa5"/><rect x="58" y="24" width="32" height="12" rx="2" fill="#cfe3f7"/><rect x="53" y="45" width="42" height="22" rx="4" fill="#0b5aa5"/><rect x="62" y="50" width="24" height="3" rx="1.5" fill="#fff"/><rect x="62" y="56" width="24" height="3" rx="1.5" fill="#fff"/><circle cx="58" cy="61" r="3" fill="#ffd200"/><circle cx="90" cy="61" r="3" fill="#ffd200"/><rect x="56" y="67" width="9" height="11" rx="2" fill="#0a2b4d"/><rect x="83" y="67" width="9" height="11" rx="2" fill="#0a2b4d"/></g></defs></svg>
+   <div style="display:flex;align-items:center;gap:16px;margin-bottom:10px"><svg viewBox="0 0 120 120" width="56" height="56" aria-hidden="true" style="flex:none"><use href="#mark"/></svg><h1 style="margin:0">LGV Class 1 and 2 theory trainer</h1></div>
    <p>One theory test covers both Class 2 (Category C, rigid) and Class 1 (Category C+E, artic and drawbar). Every rule that trips people up, drawn out so it sticks. Work through the topics, try the hours and bridge checkers, then drill the quiz until you are scoring well over 85.</p>
    <div class="facts">
     <div class="fact"><b>100</b><span>questions</span></div>
@@ -110,6 +118,11 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
     <button type="button" data-cls="1">Class 1 <small>C+E, artic</small></button>
    </div>
    <p class="note" style="color:#dbe8f6;margin-top:8px">The theory test is the same for both. Class 1 adds the artic section, questions and flashcards.</p>
+   <div id="install" hidden style="margin-top:16px;border:2px solid #fff;border-radius:12px;padding:12px 14px">
+    <b>Put it on your phone</b>
+    <p id="instHow" style="margin:4px 0 8px;color:#dbe8f6;font-size:15px"></p>
+    <button class="btn" id="instBtn" hidden style="background:#fff;color:#0b5aa5;border-color:#fff">Install the app</button>
+   </div>
   </div>
   <svg class="diagram c2only" viewBox="0 0 640 330" role="img" aria-label="Rigid lorry with maximum legal dimensions">
    <rect x="0" y="262" width="640" height="68" fill="#08467f"/>
@@ -635,6 +648,7 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
     <li>Carry your <b>Driver Qualification Card (DQC)</b> whenever you drive professionally.</li>
     <li>Your 35 hours can be taken any time in the 5 years. Don't leave it to the last month.</li>
    </ul>
+   <button class="btn fill" id="cpcGo">Try a case study mock</button>
   </div>
  </div>
 </div></section>
@@ -646,10 +660,11 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}html{scroll-padding-top:72px;scr
    <div class="row" style="margin-bottom:14px">
     <select id="topic" aria-label="Topic"></select>
     <button class="btn fill" id="start">Start</button>
-    <button class="btn" id="mock">Mock: 25 random</button>
+    <button class="btn" id="mock">Theory mock (25)</button>
+    <button class="btn" id="cpc">CPC case study mock</button>
     <button class="btn r" id="missed">Ones I got wrong</button>
    </div>
-   <div id="qbox" class="panel"><p class="q">Pick a topic or a mock, then press Start.</p><p class="note">These are revision questions written for this trainer to test the same rules. They are not the official DVSA bank.</p></div>
+   <div id="qbox" class="panel"><p class="q">Pick a topic or a mock, then press Start.</p><p class="note">Mocks rotate: you get the questions and case studies you've seen least first. The CPC mock is 7 case studies like Driver CPC module 2, with an 80% pass mark. All questions are written for this trainer to test the same rules. They are not the official DVSA bank.</p></div>
   </div>
   <div class="panel">
    <h3 style="margin-top:0">Your progress</h3>
@@ -816,36 +831,112 @@ const allTopics=[...new Set(Q.map(q=>q[0]))];
 let cls=store.get("lgvCls","2");
 const topics=()=>allTopics.filter(t=>cls=="1"||t!="Class 1"),ok=i=>cls=="1"||Q[i][0]!="Class 1";
 const fillTopics=()=>{$("#topic").innerHTML='<option value="">All topics</option>'+topics().map(t=>`<option>${t}</option>`).join("")};
-let stats=store.get("lgvStats",{}),missed=new Set(store.get("lgvMissed",[])),deck=[],qi=0,score=0;
+const CS=[
+{t:"An early start to Leeds",s:"Gary drives a 26 tonne rigid for a food wholesaler. He starts at 04:00 and drives for 2 hours, takes a 15 minute break, then drives another 2 hours 30 minutes before reaching his first drop. He feels very tired after a short night's sleep. He has already driven 10 hours on two days this week.",q:[
+["How long has Gary driven before reaching his first drop?",["4 hours 30 minutes","4 hours","5 hours","2 hours 30 minutes"],"2 hours plus 2 hours 30 minutes is 4 hours 30 minutes, the most allowed before a qualifying break."],
+["What break must Gary take before driving on?",["At least 30 minutes, to complete his 15 then 30 split","Another 15 minutes","45 minutes, as his first 15 minutes doesn't count","No break, he can drive another hour"],"He has taken the first 15 minute part. The second part must be at least 30 minutes."],
+["While Gary helps unload at the drop, which tachograph mode should he use?",["Other work","Break or rest","Driving","Availability"],"Loading and unloading is other work, the crossed hammers symbol."],
+["Can Gary extend his driving to 10 hours today?",["No, he has already used both extensions this week","Yes, if he takes a longer break","Yes, extensions are unlimited","Only if his manager agrees"],"Daily driving can be extended to 10 hours only twice a week. Gary has used both."],
+["What is Gary's maximum driving time today?",["9 hours","10 hours","8 hours","11 hours"],"With no extensions left, his limit is the normal 9 hours."],
+["Gary feels very tired while driving. What should he do?",["Stop somewhere safe and rest","Open the window and carry on","Drink coffee and drive faster to finish sooner","Turn the radio up"],"Fresh air and caffeine only mask tiredness. The safe answer is to stop and rest."],
+["After this shift, what is Gary's regular daily rest?",["11 hours","9 hours","8 hours","45 hours"],"A regular daily rest is 11 hours. It can be reduced to 9 hours up to 3 times between weekly rests."]]},
+{t:"Loading at a builders' merchant",s:"Aisha collects a mixed load: pallets of bricks, bags of sand, timber lengths and a tall stack of plasterboard. She has four drops. The yard staff load the vehicle and tell her it's all fine. Her rigid is normally 3.8 metres high empty.",q:[
+["Who is responsible for the load being secure?",["Aisha, the driver","The yard staff","The customer at each drop","Only the transport manager"],"The driver is responsible, even when someone else loaded the vehicle."],
+["The restraint must stop the load moving forward with what share of its weight?",["80%","50%","20%","100%"],"80% forward, 50% backwards and sideways."],
+["Where should the heaviest items, the bricks, go?",["Low and central, against the headboard","On top of the plasterboard","At the very rear","Wherever they fit"],"Heavy items low and forward keep the centre of gravity low and the load stable."],
+["The plasterboard stack makes the load taller than the cab. What should Aisha check?",["The new overall height, and update the cab height notice","Nothing, height only matters empty","Only the tyre pressures","The fuel level"],"A tall load can raise the overall height. The cab notice must show the real maximum height."],
+["The bags of sand are loose fill in one corner. What should she do?",["Make sure they're secured and sheeted","Leave them, they're heavy","Put them on the roof","Drive slowly instead"],"Loose material must be contained and sheeted so nothing falls or blows off."],
+["After the second drop, why should Aisha think about axle weights?",["Removing weight can overload one axle as the load balance shifts","Axle weights only matter when fully loaded","The tachograph records them","Drops make the vehicle lighter, so it can't be overloaded"],"Taking weight off one end changes how the rest is shared, which can overload an axle."],
+["When should Aisha check the restraints again?",["After a few miles and after every drop","Only at the end of the day","Never, if they were tight at the start","Only if the police stop her"],"Loads settle and straps loosen, so check early and after each drop."]]},
+{t:"Low bridge on a diversion",s:"Mark's 3 axle rigid is 4.4 metres (14 ft 5 in) high. A road closure sends him on a signed diversion through a village. Ahead is a railway bridge signed 14 ft 3 in, and after it an old arched bridge with no sign.",q:[
+["Can Mark fit under the 14 ft 3 in bridge?",["No, his vehicle is 2 inches too tall","Yes, signs leave a margin","Yes, if he drives slowly","Only in the middle of the road"],"14 ft 5 in is taller than 14 ft 3 in. Never rely on a margin."],
+["What should Mark do before reaching the bridge?",["Stop safely and find another route","Let some air out of the tyres","Drive under it in the centre","Speed up so the vehicle doesn't bounce"],"Stop well before it and plan a different route. A bridge strike can kill."],
+["A bridge with no height sign has a clearance of at least",["16 ft 6 in (5.03 m)","14 ft 6 in (4.4 m)","15 ft (4.6 m)","13 ft (4.0 m)"],"Unsigned bridges are at least 16 ft 6 in."],
+["At an arched bridge, where is the headroom greatest?",["In the middle","At the kerb","On the left","It's the same across the width"],"Arches are highest in the centre, so the signed height often applies only to the middle."],
+["Mark hits a railway bridge. Who must he tell?",["The police, and the railway using the number on the bridge","Only his depot","No one if the lorry is undamaged","His insurer, next week"],"Report it straight away so trains can be stopped and the bridge checked."],
+["What helps most to avoid low bridges on diversions?",["A lorry sat nav with his height set, plus reading road signs","A car sat nav","Following other lorries","Driving at night when roads are quiet"],"A truck sat nav set to the vehicle's real height, backed up by the signs, avoids most strikes."],
+["Where must Mark's vehicle height be shown?",["On a notice in the cab, visible to him","On the number plate","Only in the logbook","On the rear doors"],"Vehicles over 3 metres must show their height in the cab."]]},
+{t:"Fog and a motorway breakdown",s:"Kerry drives a 44 tonne artic on the M62 at night. Thick fog forms and visibility drops below 100 metres. Later a warning light comes on and she loses power, so she has to stop.",q:[
+["When may Kerry use her fog lights?",["When visibility is seriously reduced, generally under 100 metres","Whenever it is dark","Only on unlit roads","Never on a motorway"],"Fog lights are for seriously reduced visibility, usually under 100 metres. Switch them off when it clears."],
+["How should her following distance change in fog?",["Leave a much bigger gap, so she can stop within the distance she can see","Keep close to the lights in front","Keep the normal 2 seconds","Halve it"],"She must be able to stop within the distance she can see to be clear."],
+["The motorway has a hard shoulder. Where should she stop?",["On the hard shoulder, as far left as possible","In lane 1","On the central reservation","In the next lane closed with a red X"],"Pull onto the hard shoulder and as far left as she safely can."],
+["After stopping, what should Kerry do?",["Switch on hazard lights, leave by the nearside door and wait behind the barrier","Stay in the cab with her seatbelt on","Put a warning triangle behind the trailer","Stand behind the trailer to warn traffic"],"Get away from the traffic. Don't use a warning triangle on a motorway."],
+["On a stretch with no hard shoulder, where should she try to stop?",["An emergency area","A lane with a red X","The central reservation","A slip road verge in the fog"],"Smart motorways have emergency areas. Use one if she can reach it."],
+["What does a red X over a lane mean?",["The lane is closed, don't drive in it","Slow down to 40 mph","Lorries only","Move to that lane"],"A red X means the lane is closed. Driving in it is an offence."],
+["Kerry has worked 9 hours tonight. What is the working time limit when you do night work?",["10 hours in any 24 hours","8 hours","12 hours","No limit"],"Night work limits you to 10 hours of work in any 24 hours."]]},
+{t:"A night trunk and vehicle security",s:"Lee runs from Felixstowe to the Midlands overnight with a high value load. He wants a meal and a break halfway, and has to leave the vehicle for a short time.",q:[
+["Where is the safest place for Lee to take his break?",["A secure, lit lorry park","A quiet lay by","A dark industrial estate","The hard shoulder"],"Secure lorry parks with lighting, fencing and staff reduce theft."],
+["Before he leaves the cab, what should Lee do?",["Take the keys, lock the cab and close the windows","Leave the engine running to keep it warm","Leave the keys hidden in the cab","Leave a window open for air"],"Never leave keys in the vehicle, even for a moment."],
+["Why fit a lockable fuel cap?",["To prevent fuel theft","To meet emissions rules","To stop spills","To improve fuel economy"],"Diesel theft is common at night stops."],
+["When he returns, what should Lee check?",["Seals, locks, curtains and straps for tampering","Only the tyres","Nothing if the cab was locked","Only the fuel gauge"],"Check for signs of entry before driving on."],
+["Lee thinks someone may be hiding in the trailer. What should he do?",["Stay safe and contact the police","Open the doors and drag them out","Drive to the depot first","Ignore it"],"Don't put yourself at risk. Call the police and follow their advice."],
+["Someone asks Lee about his load and route at the services. What should he do?",["Not share details of the load or route","Tell them, they're probably another driver","Show them the delivery notes","Offer to give them a lift"],"Information about loads and routes helps thieves."],
+["Lee is offered money to carry a parcel for someone. What should he do?",["Refuse","Accept if it's small","Accept and check it later","Accept if they pay cash"],"Never carry items for strangers. You could be used to smuggle goods or people."]]},
+{t:"A collision at a roundabout",s:"Dan's tractor unit clips a car on a busy roundabout. The car driver is shaken and says her neck hurts. Dan's mirror is broken. Traffic is building up behind.",q:[
+["What must Dan do first?",["Stop","Drive to a safe place and phone his boss","Carry on if the damage is minor","Swap details later by email"],"You must stop after any collision involving damage or injury."],
+["What information must Dan give?",["His name and address, the vehicle owner's details and the registration","Just his phone number","Only his employer's name","Nothing until the police arrive"],"Give these to anyone with reasonable grounds to ask."],
+["Someone is injured. What else must Dan do?",["Show his insurance certificate, or report it to the police within 24 hours","Nothing more","Send photos to his insurer only","Pay the other driver"],"If injury is involved and he can't show insurance there, he must report it to the police."],
+["If details can't be exchanged at the scene, when must Dan report it to the police?",["As soon as possible, within 24 hours","Within 7 days","Within 48 hours","Only if asked"],"Report it as soon as reasonably possible and within 24 hours."],
+["The car driver complains of neck pain. What should Dan do?",["Keep her still unless she's in danger and call 999","Help her out of the car to walk it off","Give her something to drink","Tell her to see a doctor tomorrow"],"Don't move a casualty with a possible neck injury unless they're in danger."],
+["How can Dan warn other traffic?",["Hazard warning lights","Flashing headlights at drivers","Standing in the road","Sounding the horn continuously"],"Use hazard lights to warn traffic of the obstruction."],
+["Dan's nearside mirror is broken. Can he drive on?",["Not until it's repaired or replaced","Yes, if he's careful","Yes, the other mirrors are enough","Only at night"],"Mirrors are vital for an LGV. A broken one is a defect to fix before driving."]]},
+{t:"The daily walkaround check",s:"Jess starts her shift with a walkaround check on a rigid she hasn't driven before. She finds a tyre with very little tread, an air leak she can hear near a wheel, and a wheel nut indicator pointing a different way to the others.",q:[
+["What is the minimum legal tread depth for her tyres?",["1 mm across three quarters of the width","1.6 mm across the full width","2 mm in the centre","0.5 mm anywhere"],"1 mm across three quarters of the breadth, with visible tread on the rest."],
+["She can hear an air leak near a wheel. What should she do?",["Report it and not drive until it's fixed","Drive slowly and watch the gauge","Top up the air and go","Ignore it if the warning light is off"],"An air leak can mean brake failure. Don't drive it."],
+["A wheel nut indicator points a different way. What could this mean?",["The nut may have come loose","It's normal after washing","The tyre pressure is low","The wheel is new"],"Indicators line up when nuts are tight. One out of line can mean a nut has moved."],
+["How should Jess report the defects?",["In writing to her operator, on the defect report","By telling another driver","Only if the police stop her","On the tachograph printout"],"Defects must be reported in writing so they're repaired and recorded."],
+["When is the best time to do the walkaround check?",["Before driving at the start of the shift","At the end of the day","Once a week","Only before an MOT"],"Check before the vehicle is used each day."],
+["Why must spray suppression flaps be in good condition?",["They cut the spray thrown up in the wet for other road users","They improve fuel use","They reduce tyre wear","They keep the cab clean"],"Spray from big vehicles blinds other drivers in the wet."],
+["The low air pressure warning stays on after starting. What should she do?",["Wait for pressure to build, and not drive if it doesn't","Drive off, it will clear","Use the parking brake only","Pump the pedal while driving"],"Never move off until there's enough air for the brakes."]]},
+{t:"Carrying cattle to market",s:"Rob drives a livestock lorry carrying 12 cattle from a farm to a market 80 km away. It's a hot day and the roads are twisty.",q:[
+["What transporter authorisation does this journey need?",["Type 1, over 65 km and up to 8 hours","Type 2","None","An international permit"],"Journeys over 65 km and up to 8 hours need a Type 1 authorisation."],
+["What qualification must Rob hold to carry cattle over 65 km?",["A certificate of competence","Only a Driver CPC card","A vet's certificate","A forklift licence"],"Drivers and attendants need a certificate of competence."],
+["How should Rob drive?",["Brake early and gently and take bends slowly","Brake hard so the animals stay still","Drive fast to shorten the journey","Accelerate hard on hills"],"Animals shift their weight. Smooth driving protects them and the stability of the vehicle."],
+["Why use partitions in the lorry?",["To stop the animals surging forward as one mass","To make cleaning easier","To carry more animals","To keep them warm"],"Smaller pens stop the whole load moving together under braking."],
+["One cow is limping badly. What should happen?",["It shouldn't travel, as it isn't fit","Load it at the front","Load it last","Tie it down"],"Only animals that are fit to travel may be transported."],
+["It's hot and Rob needs a short stop. What should he do?",["Park in the shade, keep ventilation working and keep the stop short","Close all the vents","Leave the lorry in the sun","Stop for as long as he likes"],"Airflow drops when the vehicle stops, and animals can overheat quickly."],
+["What must Rob do after unloading?",["Clean and disinfect the vehicle","Nothing until the end of the week","Leave the bedding for the next load","Only sweep the ramp"],"Cleaning and disinfecting stops disease spreading between farms."]]}
+];
+let stats=store.get("lgvStats",{}),missed=new Set(store.get("lgvMissed",[])),seen=store.get("lgvSeen",{}),deck=[],qi=0,score=0,pass=85,mode="";
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* rotation: least seen first, random among equals */
+const fresh=(pool,k,key)=>shuffle(pool.slice()).sort((a,b)=>(seen[key(a)]||0)-(seen[key(b)]||0)).slice(0,k);
+const qItem=n=>({t:Q[n][0],q:Q[n][1],o:Q[n][2],ex:Q[n][3],key:Q[n][1],n});
 function drawProg(){
  const nm=[...missed].filter(ok).length;
  $("#prog").innerHTML=topics().map(t=>{const s=stats[t]||{a:0,c:0},p=s.a?Math.round(s.c/s.a*100):0;
   return `<div><span>${t}</span><span class="tr"><i style="width:${p}%;background:${p>=85?"var(--ok)":p>=60?"#b8860b":"var(--red)"}"></i></span><span>${s.a?p+"%":"none"}</span></div>`}).join("")+
   `<p class="note">Aim for 85% or more in every topic. ${nm} question${nm==1?"":"s"} in your wrong pile.</p>`;
 }
-function begin(idx){if(!idx.length){$("#qbox").innerHTML='<p class="q">Nothing here yet.</p><p class="note">Answer some questions first. Anything you get wrong lands in this pile.</p>';return}deck=idx;qi=0;score=0;showQ()}
+function begin(items,pm,m){if(!items.length){$("#qbox").innerHTML='<p class="q">Nothing here yet.</p><p class="note">Answer some questions first. Anything you get wrong lands in this pile.</p>';return}deck=items;qi=0;score=0;pass=pm||85;mode=m||"";showQ();$("#quiz").scrollIntoView()}
 function showQ(){
  if(qi>=deck.length){const p=Math.round(score/deck.length*100);
-  $("#qbox").innerHTML=`<p class="q">You scored ${score} of ${deck.length} (${p}%)</p><div class="msg ${p>=85?"good":"bad"}">${p>=85?"That is a pass standard. Keep it there.":"Below the 85% pass mark. Read that topic again, then retry your wrong pile."}</div><div class="row" style="margin-top:12px"><button class="btn fill" id="again">Go again</button></div>`;
-  $("#again").onclick=()=>begin(shuffle(deck.slice()));return}
- const n=deck[qi],[t,q,opts,ex]=Q[n],order=shuffle([0,1,2,3]);
- $("#qbox").innerHTML=`<div class="qtop"><span>${t}</span><span>Question ${qi+1} of ${deck.length}, score ${score}</span></div><p class="q">${q}</p>`+
-  order.map(o=>`<button class="opt" data-o="${o}">${opts[o]}</button>`).join("")+'<div id="after"></div>';
+  $("#qbox").innerHTML=`<p class="q">You scored ${score} of ${deck.length} (${p}%)</p><div class="msg ${p>=pass?"good":"bad"}">${p>=pass?"That is a pass standard. Keep it there.":`Below the ${pass}% pass mark. Read that topic again, then retry your wrong pile.`}</div><div class="row" style="margin-top:12px"><button class="btn fill" id="again">${mode?"New "+mode:"Go again"}</button></div>`;
+  $("#again").onclick=()=>mode=="CPC mock"?$("#cpc").click():mode=="theory mock"?$("#mock").click():begin(shuffle(deck.slice()),pass,mode);return}
+ const it=deck[qi],order=shuffle([0,1,2,3]);
+ seen[it.key]=(seen[it.key]||0)+1;store.set("lgvSeen",seen);
+ $("#qbox").innerHTML=`<div class="qtop"><span>${it.head||it.t}</span><span>Question ${qi+1} of ${deck.length}, score ${score}</span></div>`+
+  (it.story?`<div class="expl" style="border-left-color:var(--blue);margin-top:0"><b>${it.title}</b><br>${it.story}</div>`:"")+
+  `<p class="q">${it.q}</p>`+order.map(o=>`<button class="opt" data-o="${o}">${it.o[o]}</button>`).join("")+'<div id="after"></div>';
  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{
-  if($("#qbox").dataset.done==qi+"_"+n)return;$("#qbox").dataset.done=qi+"_"+n;
+  if($("#qbox").dataset.done==qi+"_"+it.key)return;$("#qbox").dataset.done=qi+"_"+it.key;
   const ok=b.dataset.o=="0";if(ok)score++;
   document.querySelectorAll(".opt").forEach(x=>{if(x.dataset.o=="0")x.classList.add("right");else if(x===b)x.classList.add("wrong")});
-  const s=stats[t]||{a:0,c:0};s.a++;if(ok)s.c++;stats[t]=s;ok?missed.delete(n):missed.add(n);
+  const s=stats[it.t]||{a:0,c:0};s.a++;if(ok)s.c++;stats[it.t]=s;
+  if(it.n!=null)ok?missed.delete(it.n):missed.add(it.n);
   store.set("lgvStats",stats);store.set("lgvMissed",[...missed]);drawProg();
-  $("#after").innerHTML=`<div class="expl"><b>${ok?"Correct.":"Not quite."}</b> ${ex}</div><button class="btn fill" id="nq">${qi+1<deck.length?"Next question":"See score"}</button>`;
+  $("#after").innerHTML=`<div class="expl"><b>${ok?"Correct.":"Not quite."}</b> ${it.ex}</div><button class="btn fill" id="nq">${qi+1<deck.length?"Next question":"See score"}</button>`;
   $("#nq").onclick=()=>{qi++;showQ()};$("#nq").focus();
  });
 }
-$("#start").onclick=()=>{const t=$("#topic").value;begin(shuffle(Q.map((q,i)=>i).filter(i=>ok(i)&&(!t||Q[i][0]==t))))};
-$("#mock").onclick=()=>begin(shuffle(Q.map((q,i)=>i).filter(ok)).slice(0,25));
-$("#missed").onclick=()=>begin(shuffle([...missed].filter(ok)));
-$("#reset").onclick=()=>{stats={};missed=new Set();store.set("lgvStats",stats);store.set("lgvMissed",[]);drawProg()};
+const pool=()=>Q.map((q,i)=>i).filter(ok);
+$("#start").onclick=()=>{const t=$("#topic").value;begin(fresh(pool().filter(i=>!t||Q[i][0]==t),999,i=>Q[i][1]).map(qItem))};
+$("#mock").onclick=()=>begin(fresh(pool(),25,i=>Q[i][1]).map(qItem),85,"theory mock");
+$("#cpc").onclick=()=>{const picked=fresh(CS,7,c=>"cs:"+c.t);picked.forEach(c=>{seen["cs:"+c.t]=(seen["cs:"+c.t]||0)+1});
+ begin(picked.flatMap((c,ci)=>c.q.map(([q,o,ex],j)=>({t:"CPC",head:`Case study ${ci+1} of 7`,title:c.t,story:c.s,q,o,ex,key:"cs:"+c.t+":"+j}))),80,"CPC mock")};
+$("#cpcGo").onclick=()=>$("#cpc").click();
+$("#missed").onclick=()=>begin(shuffle([...missed].filter(ok)).map(qItem));
+$("#reset").onclick=()=>{stats={};missed=new Set();seen={};store.set("lgvStats",stats);store.set("lgvMissed",[]);store.set("lgvSeen",{});drawProg()};
 
 /* flashcards */
 const AF=[
@@ -879,6 +970,17 @@ function setCls(c){cls=c;store.set("lgvCls",c);document.body.dataset.cls=c;
  $("#qbox").innerHTML='<p class="q">Pick a topic or a mock, then press Start.</p><p class="note">These are revision questions written for this trainer to test the same rules. They are not the official DVSA bank.</p>';}
 document.querySelectorAll(".pick button").forEach(b=>b.onclick=()=>setCls(b.dataset.cls));
 
+/* install as an app */
+{const box=$("#install"),how=$("#instHow"),btn=$("#instBtn");let ev=null;
+ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ if(!standalone&&location.protocol.startsWith("http")){
+  if(ios){box.hidden=false;how.textContent="In Safari, tap the Share button, then Add to Home Screen."}
+  addEventListener("beforeinstallprompt",e=>{e.preventDefault();ev=e;box.hidden=false;btn.hidden=false;how.textContent="Works offline, opens full screen and keeps your progress."});
+  btn.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice;ev=null;box.hidden=true};
+  addEventListener("appinstalled",()=>{box.hidden=true});
+ }}
+
 /* nav arrows */
 const ns=$("#navs"),la=$(".navarr.l"),ra=$(".navarr.r");
 function navArr(){la.hidden=ns.scrollLeft<4;ra.hidden=ns.scrollLeft+ns.clientWidth>=ns.scrollWidth-4}
@@ -887,5 +989,6 @@ ns.addEventListener("scroll",navArr,{passive:true});new ResizeObserver(navArr).o
 setCls(cls);
 }
 </script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>

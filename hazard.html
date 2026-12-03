@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0b5aa5">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="LGV Trainer">
 <title>Hazard Perception Practice</title>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -67,7 +74,7 @@ table{border-collapse:collapse;width:100%}
  <div>
   <div class="panel">
    <h2>Mock test</h2>
-   <p class="note">Plays every clip in your list, one after another, then gives your score. Only clips with marked hazards are scored.</p>
+   <p class="note">Plays every clip in your list in a random order, then gives your score. Only clips with marked hazards are scored.</p>
    <button class="btn fill" id="mock">Start mock test</button>
   </div>
   <div class="panel">
@@ -191,7 +198,7 @@ function showTotal(){
  $("#results").innerHTML+=`<div class="msg ${p>=67?"good":"bad"}">Mock test: ${s} out of ${m} (${p}%). ${p>=67?"That's a pass standard.":"Below the 67% pass mark. Tap earlier, as soon as a hazard starts to develop."}</div>
  <table class="res"><thead><tr><th>Clip</th><th style="text-align:right">Score</th></tr></thead><tbody>${results.map(r=>`<tr><td>${esc(r.title)}${r.cheat?" (pattern clicking)":""}</td><td class="n">${r.s}/${r.max}</td></tr>`).join("")}</tbody></table>`;
 }
-$("#mock").onclick=()=>{const m=clips.slice();
+$("#mock").onclick=()=>{const m=clips.slice();for(let i=m.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[m[i],m[j]]=[m[j],m[i]]}
  if(!m.length){$("#status").textContent="Add some clips first.";return}
  results=[];queue=m.slice(1);queue.done=true;run(m[0],"test")};
 
@@ -201,5 +208,6 @@ $("#imp").onclick=()=>{try{const d=JSON.parse($("#json").value);if(!Array.isArra
 clips=norm(store.get("lgvClips",[]));if(!clips.length)clips=norm(BUILTIN);save();coverIdle();
 }
 </script>
+<script>if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
 </body>
 </html>
